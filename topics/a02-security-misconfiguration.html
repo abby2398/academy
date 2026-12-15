@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB2RP696"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A02 Security Misconfiguration: Server Recon Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A02 Security Misconfiguration. Find exposed files, default logins and verbose errors on a simulated server, see the hardened config for Nginx, Express and Flask, and practise interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a02-security-misconfiguration.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A02 Security Misconfiguration: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on server recon lab with hardened configurations and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a02-security-misconfiguration.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A02 Security Misconfiguration" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A02 Security Misconfiguration: server recon lab, fixes and interview questions",
+        "description": "Explains security misconfiguration, includes a simulated server recon lab, hardened configuration for three stacks and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a02-security-misconfiguration.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Beginner",
+        "timeRequired": "PT20M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a02-security-misconfiguration">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A02</span>
+      </nav>
+      <h1>A02 Security Misconfiguration</h1>
+      <p class="lead">The code can be perfect and the system can still be wide open. Default passwords, forgotten files, helpful error pages: the easiest wins for an attacker are often settings, not bugs.</p>
+      <div class="head-meta">
+        <span class="level" data-l="1"><i></i><i></i><i></i><b>Beginner</b></span>
+        <span class="time">20 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Security misconfiguration means a system, application or cloud service is set up in an insecure way: unsafe defaults left in place, unnecessary features switched on, hardening steps skipped, or permissions set too wide. Nobody wrote a vulnerable line of code. Someone just did not <em>finish the job</em> of configuring it safely. It rose to number two in the 2025 edition of the OWASP Top 10, up from number five in 2021.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> You move into a new house. The lock is excellent, but the builder's spare key is still taped under the doormat, the alarm still has its factory code, and the tool shed is unlocked with the ladder inside. Every item is a setting, not a flaw in the house. Attackers know where builders leave things, so they check the doormat first.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Exposed configuration file, default administrator credentials and verbose error messages</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">Critical</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-16 Configuration, CWE-1392 Use of Default Credentials, CWE-548 Exposure of Information Through Directory Listing</dd></div>
+          <div><dt>Affected</dt><dd>/.env, /admin, /uploads/ and error handling on /api/orders/{id}</dd></div>
+          <div><dt>Impact</dt><dd>Anyone on the internet can download database and token secrets, sign in to the admin panel with a factory password, and learn internal paths, library versions and the database address from error pages.</dd></div>
+          <div><dt>Fix</dt><dd>Block dotfiles and keep secrets out of the web root, change or remove default credentials, disable directory listing, show generic errors, and apply a repeatable hardening baseline.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2016, the Mirai botnet grew by trying a short list of factory default usernames and passwords on internet-connected cameras and routers, taking over hundreds of thousands of devices.</li>
+          <li>In 2019, a misconfigured web application firewall at Capital One helped an attacker reach cloud credentials and then data on roughly 100 million people.</li>
+        </ul>
+
+        <h3>Where it hides</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What is wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Default credentials</td><td>Vendor logins never changed</td><td>admin / admin on a router or admin panel</td></tr>
+              <tr><td>Unnecessary features</td><td>Debug mode, sample apps, test pages left on</td><td>A framework debugger reachable in production</td></tr>
+              <tr><td>Exposed files</td><td>Secrets and backups under the web root</td><td><code>.env</code>, <code>.git/</code>, <code>backup.sql</code></td></tr>
+              <tr><td>Directory listing</td><td>Server shows folder contents</td><td>Browsing <code>/uploads/</code> to see every file</td></tr>
+              <tr><td>Verbose errors</td><td>Stack traces shown to users</td><td>File paths, versions and database hosts in the response</td></tr>
+              <tr><td>Missing security headers</td><td>Browser protections not switched on</td><td>No HSTS, CSP or <code>nosniff</code></td></tr>
+              <tr><td>Cloud permissions</td><td>Storage or roles open to everyone</td><td>A public storage bucket of customer files</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>You are doing reconnaissance against a simulated shop server, the first thing a pentester does on an authorized engagement. Send requests, read everything the server gives away, and report four findings. Nothing here touches a real server, and every secret is fake.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Recon console</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Hardened server</span>
+              </label>
+            </div>
+
+            <form class="lab-form" id="cfgForm" autocomplete="off" novalidate>
+              <label for="cfgPath">GET path</label>
+              <input id="cfgPath" type="text" value="/" spellcheck="false" autocapitalize="off">
+              <div class="cred-row">
+                <div>
+                  <label for="cfgUser">Username (optional)</label>
+                  <input id="cfgUser" type="text" spellcheck="false" autocapitalize="off">
+                </div>
+                <div>
+                  <label for="cfgPass">Password (optional)</label>
+                  <input id="cfgPass" type="text" spellcheck="false" autocapitalize="off">
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Send request</button>
+            </form>
+
+            <div class="fills">
+              <span>Quick fill:</span>
+              <button type="button" class="chip" data-fill="/|">home</button>
+              <button type="button" class="chip" data-fill="/robots.txt|">robots.txt</button>
+              <button type="button" class="chip" data-fill="/admin|">admin</button>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="env">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Find the exposed config file</strong>
+                  <p>A file in the web root holds the application's secrets. Find it and read it.</p>
+                  <details><summary>Hint</summary><p>Developers keep environment settings in a file that starts with a dot, so many servers hide it from directory views. It is named after what it holds: the environment.</p></details>
+                  <details><summary>Show solution</summary><p><code>/.env</code></p></details>
+                </div>
+              </li>
+              <li data-ch="error">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Trigger a verbose error</strong>
+                  <p>Request <code>/api/orders/1</code>, which works. Then break it so the server shows its insides.</p>
+                  <details><summary>Hint</summary><p>The ID is supposed to be a number. What happens if it is not?</p></details>
+                  <details><summary>Show solution</summary><p><code>/api/orders/abc</code></p></details>
+                </div>
+              </li>
+              <li data-ch="creds">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Log in to the admin panel</strong>
+                  <p>Request <code>/admin</code>, then sign in without knowing anything about the owner.</p>
+                  <details><summary>Hint</summary><p>Think about what a vendor would ship as the very first login. Attackers try the most common pair first.</p></details>
+                  <details><summary>Show solution</summary><p>Path <code>/admin</code> with username <code>admin</code> and password <code>admin</code>.</p></details>
+                </div>
+              </li>
+              <li data-ch="listing">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Find the file listing</strong>
+                  <p>Something publishes the contents of a folder. Find the folder and see what is inside.</p>
+                  <details><summary>Hint</summary><p>Check <code>/robots.txt</code>. Files that ask crawlers to stay away tell you where to look.</p></details>
+                  <details><summary>Show solution</summary><p><code>/uploads/</code></p></details>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="reqLabel">The request you are sending</p>
+            <pre class="query" id="reqOut" aria-labelledby="reqLabel" tabindex="0"></pre>
+            <p class="mini-label">The server's response</p>
+            <div class="resp">
+              <div class="res-head" id="resHead"></div>
+              <div class="hdrs" id="resHeaders"></div>
+              <pre id="resBody" tabindex="0"></pre>
+            </div>
+            <p class="result" id="cfgResult" role="status" aria-live="polite"></p>
+            <p class="mini-label">Security scorecard for the last response</p>
+            <ul class="score" id="hdrScore"></ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> You never exploited a bug. Every finding came from the server being <em>helpful</em>: serving a file it should hide, explaining its own errors, advertising its version, listing a folder. Misconfiguration is attractive to attackers because it needs no clever payload and it scales: bots scan the whole internet for the same mistakes.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>The fix is a <strong>hardening baseline</strong>: a short, written, repeatable set of settings applied to every server, every time, and checked automatically. Flip "Hardened server" in the lab and resend the same requests to see the difference. Notice that the scorecard goes green too.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Nginx</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Express</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">Flask</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Default</figcaption>
+<pre><code>server {
+  root /var/www/shop;      # .env lives in here
+  autoindex on;            # lists every folder
+  # server_tokens left on: shows nginx version
+}</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Hardened</figcaption>
+<pre><code>server {
+  root /var/www/shop/public;   # secrets live outside
+  autoindex off;
+  server_tokens off;
+  location ~ /\.(?!well-known) { deny all; }
+  add_header Strict-Transport-Security
+    "max-age=31536000; includeSubDomains" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Content-Security-Policy
+    "default-src 'self'" always;
+}</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Default</figcaption>
+<pre><code>const app = express();   // sends X-Powered-By: Express
+
+app.use((err, req, res, next) =&gt; {
+  res.status(500).send(err.stack);   // leaks internals
+});</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Hardened</figcaption>
+<pre><code>const app = express();
+app.disable("x-powered-by");
+app.use(helmet());       // sets common security headers
+
+app.use((err, req, res, next) =&gt; {
+  logger.error({ err, requestId: req.id });  // private log
+  res.status(500).json({
+    error: "Something went wrong",
+    requestId: req.id,
+  });
+});</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Default</figcaption>
+<pre><code># Debug mode in production exposes an interactive
+# debugger and detailed tracebacks to visitors.
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0")</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Hardened</figcaption>
+<pre><code>app.config["DEBUG"] = False
+# Run behind a production server, for example:
+#   gunicorn -w 4 app:app
+
+@app.errorhandler(500)
+def server_error(e):
+    app.logger.exception("unhandled error")
+    return {"error": "Something went wrong"}, 500</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Hiding things with robots.txt.</strong> It is a polite request to crawlers, and it publishes your list of interesting paths to everyone else.</li>
+          <li><strong>Renaming <code>/admin</code> to something secret.</strong> Obscurity slows nobody who runs a wordlist. Require strong authentication instead.</li>
+          <li><strong>Assuming the cloud provider's defaults are safe.</strong> Under the shared responsibility model, how you configure storage, roles and networks is your job.</li>
+          <li><strong>Fixing production by hand once.</strong> Without an automated baseline, settings drift and the next server ships with the old mistake.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Minimal installs.</strong> Remove sample apps, unused services, extra ports and unused accounts.</li>
+          <li><strong>Secrets out of the web root and out of the repository.</strong> Use environment injection or a secrets manager, and rotate anything that was ever exposed.</li>
+          <li><strong>Change defaults at install time.</strong> No shared vendor passwords, and multi-factor authentication on admin access.</li>
+          <li><strong>Infrastructure as code and automated checks.</strong> Define servers and cloud resources in code, review changes, and scan for drift against a benchmark such as the CIS Benchmarks.</li>
+          <li><strong>Separate environments.</strong> Staging should not share credentials with production, and should not be open to the internet either.</li>
+          <li><strong>Generic errors for users, detailed logs for you</strong> (see A09 and A10).</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code># settings.py (production)
+DEBUG = True</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. Debug mode shows detailed error pages, settings and code context to anyone who triggers an error. It must be off in production.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>location ~ /\.(?!well-known) { deny all; }</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. It blocks dotfiles such as <code>.env</code> and <code>.git</code> while keeping <code>.well-known</code> available, which some certificate and verification tools need.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>{
+  "Effect": "Allow",
+  "Principal": "*",
+  "Action": "s3:GetObject",
+  "Resource": "arn:aws:s3:::shop-invoices/*"
+}</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. <code>Principal: "*"</code> lets anyone on the internet read every invoice in the bucket. Grant access to specific roles instead and block public access.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>app.disable("x-powered-by");
+app.use(helmet());</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe, and a good start. It removes a software banner and adds standard security headers. It is not the whole baseline, but nothing here is a weakness.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is security misconfiguration? Give three examples.</summary>
+            <p>It is when a system or application is set up insecurely, even if the code is fine. Examples: default admin credentials left unchanged, directory listing or a <code>.env</code> file exposed on the web server, debug mode or stack traces enabled in production, and a cloud storage bucket open to everyone.</p>
+          </details>
+          <details>
+            <summary>Why are default credentials so dangerous?</summary>
+            <p>They are public. Vendors publish them in manuals, and attackers keep lists and try them first, often automatically at internet scale. The Mirai botnet spread largely this way. Credentials should be changed or removed at installation, and admin access should also use multi-factor authentication.</p>
+          </details>
+          <details>
+            <summary>Why should a production app not show stack traces to users?</summary>
+            <p>Stack traces reveal file paths, framework and library versions, database details and sometimes query text. That helps attackers pick known exploits and craft further attacks. Show users a generic message with a request ID, and write the full details to a private log that your team can look up by that ID.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>Name four HTTP security headers and what each one does.</summary>
+            <p>Strict-Transport-Security tells browsers to use HTTPS only for the site. Content-Security-Policy restricts where scripts, styles and other content may load from, limiting XSS damage. X-Content-Type-Options: nosniff stops browsers guessing a file's type, which blocks some content-confusion attacks. Referrer-Policy controls how much of the page URL is sent to other sites. Framing is controlled by the CSP <code>frame-ancestors</code> directive (or the older X-Frame-Options) to prevent clickjacking.</p>
+          </details>
+          <details>
+            <summary>On an authorized pentest, how would you hunt for misconfigurations?</summary>
+            <p>Fingerprint the stack from banners, headers and error pages. Request common sensitive paths such as <code>/.env</code>, <code>/.git/</code>, backups, admin panels and debug endpoints with a wordlist. Check for directory listing, test default credentials on any login you find, review TLS settings and security headers, trigger errors with unexpected input, and check cloud storage and role permissions if in scope. Only do this with written permission and within the agreed scope.</p>
+          </details>
+          <details>
+            <summary>What is the shared responsibility model, and how does it relate to misconfiguration?</summary>
+            <p>The cloud provider secures the underlying infrastructure, while the customer secures what they configure on top: storage permissions, IAM roles, network rules, application settings and data. Most cloud data leaks come from customer-side misconfiguration, such as a public bucket or an over-permissive role, not from the provider being hacked.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>How would you prevent misconfigurations from reaching production across hundreds of services?</summary>
+            <p>Make secure configuration the default and enforce it automatically. Define infrastructure as code (for example Terraform), build from hardened golden images based on benchmarks like CIS, and run policy-as-code checks (for example Open Policy Agent) in CI so a risky change such as a public bucket fails the pipeline before merge. Add continuous scanning for drift and cloud posture issues in running environments, route findings to owners with SLAs, and require review for changes to security-relevant settings.</p>
+          </details>
+          <details>
+            <summary>You find a publicly accessible <code>.git</code> directory on a production site. What can an attacker do, and how do you respond?</summary>
+            <p>Attackers can reconstruct the repository from the exposed objects, giving them the full source code and its history, which often contains hard-coded secrets, internal endpoints and previously fixed bugs. Response: block access to dotfiles immediately, then treat every secret that ever appeared in the repository history as compromised and rotate it, review server logs for access to the directory to judge whether it was already abused, check for follow-on compromise, and add a deploy check so source-control folders never ship to the web root.</p>
+          </details>
+          <details>
+            <summary>How do you handle secrets so that a misconfigured web server cannot leak them?</summary>
+            <p>Keep secrets out of the web root and out of source control entirely. Inject them at runtime from a secrets manager or the platform's environment, prefer short-lived credentials issued through workload identity or IAM roles over long-lived keys, scope each secret to least privilege and to one environment, rotate regularly, and run secret scanning on repositories and build artifacts. Then a leaked file or a repository exposure reveals little of lasting value.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Misconfiguration = safe code, unsafe settings. Fix = hardening baseline, automated and repeatable."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a01-broken-access-control.html"><small>Previous</small>A01 Broken Access Control</a>
+        <a href="a03-software-supply-chain-failures.html"><small>Next</small>A03 Software Supply Chain Failures</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a02-security-misconfiguration.js" defer></script>
+</body>
+</html>
