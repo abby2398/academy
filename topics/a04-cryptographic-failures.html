@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A04 Cryptographic Failures: Password Cracking Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A04 Cryptographic Failures. Crack passwords stored with weak hashing in your browser, then see why Argon2id and bcrypt work, and practise interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a04-cryptographic-failures.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A04 Cryptographic Failures: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on password cracking lab with secure storage fixes and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a04-cryptographic-failures.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A04 Cryptographic Failures" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A04 Cryptographic Failures: password cracking lab, fixes and interview questions",
+        "description": "Explains cryptographic failures, includes a password cracking lab using real in-browser hashing, secure password storage in three languages and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a04-cryptographic-failures.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Intermediate",
+        "timeRequired": "PT30M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a04-cryptographic-failures">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A04</span>
+      </nav>
+      <h1>A04 Cryptographic Failures</h1>
+      <p class="lead">Encryption is easy to add and easy to get wrong. When cryptography is missing, weak or misused, the data it was meant to protect is exposed, often years before anyone notices.</p>
+      <div class="head-meta">
+        <span class="level" data-l="2"><i></i><i></i><i></i><b>Intermediate</b></span>
+        <span class="time">30 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>A cryptographic failure is any situation where cryptography is <strong>absent, outdated, badly configured or misused</strong>, so sensitive data is exposed: passwords, personal data, payment details, session tokens, health records. This category was once called "Sensitive Data Exposure". OWASP renamed it to point at the root cause, which is usually the cryptography rather than the data. It sits at number four in the 2025 list.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> Sending a letter in a see-through envelope is no encryption in transit. Locking your diary with a lock that opens with any key is a weak algorithm. Taping the key to the lock is a hard-coded secret. Writing your PIN in the same notebook as your card number is poor key management. Each is a failure of the <em>lock</em>, not of the thing being protected.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>User passwords stored as unsalted SHA-256 hashes</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">High</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-916 Use of Password Hash With Insufficient Computational Effort, CWE-759 Use of a One-Way Hash without a Salt</dd></div>
+          <div><dt>Affected</dt><dd>users table, password column</dd></div>
+          <div><dt>Impact</dt><dd>If the database leaks, most passwords can be recovered within seconds using a common-password list. Users who reuse passwords are then exposed on other services too.</dd></div>
+          <div><dt>Fix</dt><dd>Store passwords with a purpose-built slow hash such as Argon2id, scrypt or bcrypt, with a unique salt per password and an appropriate cost. Add multi-factor authentication and check new passwords against known-breached lists.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2012, around 6.5 million LinkedIn password hashes were posted online. They had been stored with SHA-1 and no salt, so many were cracked quickly. A much larger set of about 117 million emerged in 2016.</li>
+          <li>In 2013, Adobe lost records of roughly 150 million users. Passwords were encrypted, not hashed, using 3DES in ECB mode with a shared key, and many password hints were stored in plain text, which let researchers infer passwords.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>No encryption in transit</td><td>Data travels in the clear</td><td>Login over <code>http://</code> on shared Wi-Fi</td></tr>
+              <tr><td>Weak or legacy algorithms</td><td>Broken or too-fast primitives</td><td>MD5 or SHA-1 for passwords, DES, RC4</td></tr>
+              <tr><td>Fast hash for passwords</td><td>Attackers test billions of guesses per second</td><td>Plain SHA-256 of a password</td></tr>
+              <tr><td>Missing salt</td><td>Same password gives same hash</td><td>Duplicates visible, precomputed tables work</td></tr>
+              <tr><td>Bad modes of operation</td><td>Encryption leaks patterns or can be tampered with</td><td>AES in ECB mode</td></tr>
+              <tr><td>Hard-coded keys</td><td>The key ships with the code</td><td>An encryption key committed to the repository</td></tr>
+              <tr><td>Predictable randomness</td><td>Secrets can be guessed</td><td>Reset tokens made with <code>Math.random()</code></td></tr>
+              <tr><td>Certificate checks disabled</td><td>Attackers can sit in the middle</td><td><code>verify=False</code> left in production</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>Imagine a breach has leaked the <code>users</code> table and you are the analyst checking how bad it is. You have a short list of very common passwords. In the first three modes the hashing is <strong>real</strong>: your browser computes actual SHA-256 hashes. The slow-hash mode is simulated, because bcrypt and Argon2 are not built into browsers. All the data is made up.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head"><h3>How were passwords stored?</h3></div>
+
+            <form class="lab-form" id="hashForm" autocomplete="off" novalidate>
+              <div class="opts" role="radiogroup" aria-label="Storage method">
+                <label class="opt"><input type="radio" name="mode" value="plain" checked><span><strong>Plain text</strong>, stored as typed</span></label>
+                <label class="opt"><input type="radio" name="mode" value="unsalted"><span><strong>Unsalted SHA-256</strong>, one fast hash per password</span></label>
+                <label class="opt"><input type="radio" name="mode" value="salted"><span><strong>Salted SHA-256</strong>, a random salt per user</span></label>
+                <label class="opt"><input type="radio" name="mode" value="slow"><span><strong>Slow salted hash</strong> (bcrypt-style, simulated)</span></label>
+              </div>
+
+              <div class="range-row">
+                <label for="costRange">Work factor for the slow hash: <strong id="costVal">12</strong></label>
+                <input id="costRange" type="range" min="10" max="14" value="12" step="1">
+                <span class="hint">Each +1 doubles the attacker's time. Only affects the slow hash.</span>
+              </div>
+
+              <button class="btn btn-primary" type="submit" id="atkBtn">Run wordlist attack</button>
+            </form>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="plain">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>See the worst case</strong>
+                  <p>Run the attack against plain-text storage. How many passwords can you read?</p>
+                </div>
+              </li>
+              <li data-ch="unsalted">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Crack unsalted hashes</strong>
+                  <p>Switch to unsalted SHA-256 and attack. Look for two users with the same hash.</p>
+                  <details><summary>Why does that matter?</summary><p>The same password always produces the same hash, so attackers can spot who reuses a password and crack every copy with a single guess.</p></details>
+                </div>
+              </li>
+              <li data-ch="salted">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Add a salt and compare</strong>
+                  <p>Attack the salted version. What changed in the table and in the number of hashes computed? Who still falls?</p>
+                </div>
+              </li>
+              <li data-ch="slow">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Make cracking expensive</strong>
+                  <p>Attack the slow hash, then move the work factor and watch the time estimate. Which passwords survive?</p>
+                  <details><summary>Hint</summary><p>Look at <strong>meera</strong>. Her password never fell in any hashed mode. Why not?</p></details>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label">The leaked users table</p>
+            <div class="table-scroll">
+              <table class="results" id="hashTable">
+                <thead><tr><th>user</th><th>stored value</th><th>result</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="stats" id="atkStats" aria-live="polite"></p>
+            <p class="result" id="hashResult" role="status" aria-live="polite"></p>
+            <p class="est" id="estOut"></p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> Even the slow hash did not save everyone: very common passwords still fell fast. And <strong>meera</strong> survived every hashed mode because her password is long and random, so it is on no wordlist. Good storage and good passwords work together. Storage decides how expensive each guess is. The password decides how many guesses are needed.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Use a <strong>password hashing function</strong> built for the job: Argon2id first, or scrypt or bcrypt if that is what your platform offers. These are deliberately slow, add a unique salt automatically, and let you raise the cost as hardware improves. Never invent your own scheme, and use the library's defaults unless you know why you are changing them.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">PHP</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>const hash = crypto
+  .createHash("sha256")
+  .update(password)
+  .digest("hex");
+
+await db.query(
+  "INSERT INTO users (email, password) VALUES ($1, $2)",
+  [email, hash]);</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>import argon2 from "argon2";
+
+// registration: salt is generated and stored in the hash
+const hash = await argon2.hash(password,
+  { type: argon2.argon2id });
+await db.query(
+  "INSERT INTO users (email, password) VALUES ($1, $2)",
+  [email, hash]);
+
+// login
+const ok = await argon2.verify(row.password, password);</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>import hashlib
+
+digest = hashlib.md5(password.encode()).hexdigest()
+save_user(email, digest)</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>from argon2 import PasswordHasher
+
+ph = PasswordHasher()           # Argon2id by default
+digest = ph.hash(password)      # salt included
+save_user(email, digest)
+
+# login (raises an error if wrong)
+ph.verify(stored_digest, password)
+if ph.check_needs_rehash(stored_digest):
+    save_digest(ph.hash(password))</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>$hash = md5($password);
+$stmt = $pdo-&gt;prepare(
+  "INSERT INTO users (email, password) VALUES (?, ?)");
+$stmt-&gt;execute([$email, $hash]);</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>// PASSWORD_DEFAULT currently selects bcrypt and
+// is upgraded by PHP over time; salt is automatic
+$hash = password_hash($password, PASSWORD_DEFAULT);
+$stmt-&gt;execute([$email, $hash]);
+
+// login
+if (password_verify($password, $row['password'])) {
+  if (password_needs_rehash($row['password'], PASSWORD_DEFAULT)) {
+    // store a fresh hash
+  }
+}</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Encoding is not encryption.</strong> Base64 and hex can be reversed by anyone with no key at all.</li>
+          <li><strong>Encrypting passwords instead of hashing them.</strong> Encryption is reversible, so anyone who gets the key gets every password (this is what hurt Adobe).</li>
+          <li><strong>Using SHA-256 because it is "secure".</strong> It is secure for integrity. For passwords, being fast is a weakness.</li>
+          <li><strong>Homemade schemes.</strong> Hashing twice, mixing in a secret string, or reversing the text adds almost nothing. Use a vetted library.</li>
+          <li><strong>Keeping the algorithm secret.</strong> Security must not depend on attackers not knowing how it works.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>TLS everywhere.</strong> Serve all pages over HTTPS, redirect HTTP, and set HSTS (see A02).</li>
+          <li><strong>Collect and keep less.</strong> Data you never store cannot leak. Classify data and encrypt what is sensitive at rest.</li>
+          <li><strong>Use modern, vetted primitives.</strong> AEAD ciphers such as AES-GCM or ChaCha20-Poly1305, typically through a high-level library such as libsodium.</li>
+          <li><strong>Manage keys properly.</strong> Keep keys in a KMS or HSM, never in code or the repository, separate them per purpose and rotate them.</li>
+          <li><strong>Cryptographically secure randomness</strong> for tokens, session IDs and reset links.</li>
+          <li><strong>Passwords:</strong> favour length over complexity rules, check against breached-password lists, offer MFA or passkeys, and rehash to stronger settings when users log in.</li>
+          <li><strong>Leave certificate validation on.</strong> Disable old TLS versions and weak cipher suites.</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>const resetToken = Math.random().toString(36).slice(2);</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. <code>Math.random()</code> is not cryptographically secure, so tokens can be predictable. Use a cryptographically secure source for anything an attacker must not guess.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>const resetToken = crypto.randomBytes(32).toString("hex");</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. 32 random bytes from the operating system's secure generator is plenty. Remember to store only a hash of the token, give it a short expiry and make it single-use.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>Cipher c = Cipher.getInstance("AES/ECB/PKCS5Padding");</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. ECB encrypts each block independently, so identical plaintext blocks give identical ciphertext and patterns leak. Use an authenticated mode such as AES-GCM with a unique nonce.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>$hash = password_hash($password, PASSWORD_DEFAULT);</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. It uses a slow adaptive hash with an automatic unique salt, and PHP upgrades the default over time.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is the difference between hashing, encryption and encoding?</summary>
+            <p>Hashing is one-way: it turns data into a fixed-size fingerprint that cannot be reversed, used for integrity and password storage. Encryption is two-way: it hides data with a key and the right key recovers it. Encoding (such as Base64) only changes the representation, has no key and gives no secrecy at all.</p>
+          </details>
+          <details>
+            <summary>What is a salt and why do we use one?</summary>
+            <p>A salt is a random value, unique per password, stored alongside the hash and mixed in when hashing. It makes identical passwords produce different hashes, defeats precomputed lookup tables, and forces an attacker to crack each password separately. A salt is not secret.</p>
+          </details>
+          <details>
+            <summary>What does HTTPS protect against, and why is plain HTTP a problem?</summary>
+            <p>HTTPS uses TLS to encrypt traffic, verify the server's identity with a certificate and detect tampering. Over plain HTTP, anyone on the network path, such as someone on shared Wi-Fi, can read or modify passwords, cookies and page content.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>SHA-256 is considered secure. Why is it a bad choice for storing passwords?</summary>
+            <p>Secure for integrity does not mean suitable for passwords. SHA-256 is designed to be fast, and GPUs can compute billions of hashes per second, so weak and moderate passwords fall quickly after a leak. Password hashing needs a deliberately slow, tunable algorithm (Argon2id, scrypt, bcrypt), ideally memory-hard so that specialised hardware gains less advantage.</p>
+          </details>
+          <details>
+            <summary>What is a pepper, and how is it different from a salt?</summary>
+            <p>A salt is unique per password, stored with the hash and not secret. A pepper is a secret value, usually shared across users, kept outside the database (in application configuration, a KMS or an HSM) and mixed in, for example through an HMAC. If only the database leaks, the pepper is still unknown. It is an optional extra layer, not a replacement for a proper slow hash, and it needs a plan for rotation.</p>
+          </details>
+          <details>
+            <summary>Why is AES in ECB mode insecure, and what should you use instead?</summary>
+            <p>ECB encrypts every block independently with the same key, so identical plaintext blocks produce identical ciphertext blocks. Patterns in the data stay visible, and blocks can be rearranged or replayed without detection. Use an authenticated encryption mode such as AES-GCM or ChaCha20-Poly1305, which also protect integrity.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>Design a secure password reset token flow.</summary>
+            <p>Generate at least 128 bits (preferably 256) from a cryptographically secure random generator. Store only a hash of the token with the account, an expiry of minutes and a single-use flag, and send the raw token by email as a link. On use, compare the hash in constant time, check expiry, invalidate the token and other active reset tokens, set the new password with a proper password hash, and end existing sessions. Rate-limit requests, return the same response whether or not the account exists, and notify the user by email that the password changed.</p>
+          </details>
+          <details>
+            <summary>You inherit a database of unsalted MD5 password hashes. How do you migrate to Argon2id without forcing every user to reset?</summary>
+            <p>Immediately wrap the existing hashes: compute <code>argon2id(md5_hash)</code> for every row and store it with an algorithm marker, so a database leak is no longer instantly crackable. At login, compute the MD5 of the entered password, verify against the wrapped value, and on success rehash the plain password directly with Argon2id and update the marker. Over time, force resets for accounts that never log in, and remove the wrapper path once usage drops to zero.</p>
+          </details>
+          <details>
+            <summary>What is authenticated encryption, and why is AES-CBC without a MAC dangerous?</summary>
+            <p>Authenticated encryption (AEAD) provides confidentiality and integrity together, so tampered ciphertext is rejected before decryption. CBC alone is malleable: an attacker can flip bits in a ciphertext block to change the next plaintext block, and padding errors can leak information through a padding oracle attack, allowing decryption without the key. Use AES-GCM or ChaCha20-Poly1305 through a vetted library, and never reuse a nonce with the same key, since nonce reuse in GCM destroys both confidentiality and authenticity.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Passwords need a slow, salted hash (Argon2id). Encryption is reversible, hashing is not. Never roll your own crypto."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a03-software-supply-chain-failures.html"><small>Previous</small>A03 Software Supply Chain Failures</a>
+        <a href="a05-injection.html"><small>Next</small>A05 Injection</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a04-cryptographic-failures.js" defer></script>
+</body>
+</html>

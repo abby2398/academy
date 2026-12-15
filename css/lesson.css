@@ -171,3 +171,17 @@
 .opt input { width: 20px; height: 20px; min-height: 0; margin-top: 1px; flex: none; accent-color: var(--signal); }
 .opt code { white-space: nowrap; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ---------- Password cracking lab (A04) ---------- */
+.range-row { display: grid; gap: 6px; margin-top: 6px; }
+.range-row input[type=range] { width: 100%; accent-color: var(--signal); min-height: 32px; }
+.range-row .hint { font-size: .85rem; color: var(--slate); }
+.results tr.dup td { background: var(--signal-soft); }
+.results tr.cracked td:last-child { color: #A81C40; font-weight: 600; }
+.results tr.cracked td { background: var(--exploit-soft); }
+.results td.survived { color: var(--safe); font-weight: 600; }
+.dupnote { font-family: var(--font-body); font-size: .78rem; color: var(--signal); margin-top: 2px; }
+.stats { margin: 10px 0 0; font: 500 .85rem var(--font-mono); color: var(--ink); }
+.est { margin: 10px 0 0; font-size: .9rem; color: var(--slate); }
+.opt input[type=radio] { border-radius: 50%; }
+.results td:nth-child(2) { max-width: 190px; }
