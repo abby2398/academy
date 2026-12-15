@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A01 Broken Access Control: IDOR Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A01 Broken Access Control. Exploit a simulated IDOR in your browser, see the secure code in Node.js, Python and PHP, and practise interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a01-broken-access-control.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A01 Broken Access Control: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on IDOR and privilege-escalation lab with secure code fixes and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a01-broken-access-control.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A01 Broken Access Control" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A01 Broken Access Control: IDOR lab, fixes and interview questions",
+        "description": "Explains broken access control, includes a simulated IDOR and privilege-escalation lab, secure code in three languages and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a01-broken-access-control.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Beginner",
+        "timeRequired": "PT25M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a01-broken-access-control">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A01</span>
+      </nav>
+      <h1>A01 Broken Access Control</h1>
+      <p class="lead">The user is really logged in. The bug is that the app never asks the next question: is this person allowed to touch this specific thing? It has been the number one web risk for years.</p>
+      <div class="head-meta">
+        <span class="level" data-l="1"><i></i><i></i><i></i><b>Beginner</b></span>
+        <span class="time">25 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Access control is the set of rules that decide <strong>who may do what to which thing</strong>. It is broken when a user can act outside the permissions they were meant to have: reading another customer's data, changing someone else's record, or using an admin feature as a normal user.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> A hotel gives you a key card at the front desk. That is <em>authentication</em>: they know who you are. But if the card opens every room on the floor, the problem is not who you are. The lock on each door never checked which room is yours. That missing check is <em>authorization</em>, and it is what breaks here.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Insecure direct object reference (IDOR) in order lookup</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">High</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-639, Authorization Bypass Through User-Controlled Key (related: CWE-284 Improper Access Control)</dd></div>
+          <div><dt>Affected</dt><dd>GET /api/orders/{id}</dd></div>
+          <div><dt>Impact</dt><dd>Any logged-in user can read other customers' orders, including names and delivery addresses, by changing a number in the request. Because IDs are sequential, an attacker can download every order with a simple loop.</dd></div>
+          <div><dt>Fix</dt><dd>Check on the server, for every request, that the order belongs to the logged-in user. Deny by default.</dd></div>
+        </dl>
+
+        <h3>Two directions of "too much access"</h3>
+        <ul class="plain">
+          <li><strong>Horizontal:</strong> you reach another user's data at the same privilege level. Reading Priya's order as Sam.</li>
+          <li><strong>Vertical:</strong> you reach functions meant for a higher role. A normal user opening the admin panel.</li>
+        </ul>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2018, a flaw in a US Postal Service web service let any logged-in user query account details belonging to other users, exposing data on roughly 60 million accounts.</li>
+          <li>In 2022, the Optus breach in Australia was widely reported to involve an API endpoint that did not require authentication, exposing records of millions of customers.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>IDOR</td><td>Object ID in the request is trusted</td><td><code>/orders/1001</code> becomes <code>/orders/1002</code></td></tr>
+              <tr><td>Forced browsing</td><td>Hidden URLs are unprotected</td><td>Visiting <code>/admin</code> directly</td></tr>
+              <tr><td>Client-side trust</td><td>Role or price lives in something the user controls</td><td>A cookie, hidden field or token claim saying <code>role=admin</code></td></tr>
+              <tr><td>Method gaps</td><td>One HTTP method is checked, another is not</td><td>GET is protected, DELETE is not</td></tr>
+              <tr><td>Mass assignment</td><td>Client can set fields it should not</td><td>Adding <code>"isAdmin": true</code> to a profile update</td></tr>
+              <tr><td>SSRF</td><td>The server fetches a URL the attacker chooses</td><td>Making the server request an internal cloud metadata address. New in this category for 2025.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>This is a simulated shop API. You are logged in as <strong>Sam</strong>, a normal customer. Unlike the last lab, you control the whole request: method, path and cookie. This is what a tool like Burp Suite or the browser's developer tools lets you do. Nothing here touches a real server.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Request builder</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Fixed version</span>
+              </label>
+            </div>
+            <p class="you">Logged in as <b>Sam</b> (normal customer)</p>
+
+            <form class="lab-form" id="reqForm" autocomplete="off" novalidate>
+              <div class="req-row">
+                <div>
+                  <label for="reqMethod">Method</label>
+                  <select id="reqMethod"><option>GET</option><option>DELETE</option></select>
+                </div>
+                <div>
+                  <label for="reqPath">Path</label>
+                  <input id="reqPath" type="text" value="/api/orders/1002" spellcheck="false" autocapitalize="off">
+                </div>
+              </div>
+              <label for="reqRole">Cookie: role</label>
+              <input id="reqRole" type="text" value="user" spellcheck="false" autocapitalize="off">
+              <button class="btn btn-primary" type="submit">Send request</button>
+            </form>
+
+            <div class="fills">
+              <span>Quick fill:</span>
+              <button type="button" class="chip" data-fill="GET|/api/orders|user">my orders</button>
+              <button type="button" class="chip" data-fill="GET|/api/orders/1002|user">order 1002</button>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="own">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Read your own order</strong>
+                  <p>Send <code>GET /api/orders/1002</code>. That is Sam's order and the normal case.</p>
+                </div>
+              </li>
+              <li data-ch="idor">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Read someone else's order</strong>
+                  <p>You are Sam, but can you see an order that is not yours?</p>
+                  <details><summary>Hint</summary><p>Order IDs are just numbers in the path. Sam owns 1002. Who might own the numbers next to it?</p></details>
+                  <details><summary>Show solution</summary><p><code>GET /api/orders/1001</code></p></details>
+                </div>
+              </li>
+              <li data-ch="admin">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Open the admin user list</strong>
+                  <p>Request <code>/admin/users</code>. It says admins only. Make the server believe you are one.</p>
+                  <details><summary>Hint</summary><p>Look at the request. The server decides your role from a cookie, and cookies live on your own machine.</p></details>
+                  <details><summary>Show solution</summary><p>Path <code>/admin/users</code> with the cookie role changed to <code>admin</code>.</p></details>
+                </div>
+              </li>
+              <li data-ch="delete">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Cancel someone else's order</strong>
+                  <p>Reading is blocked in some apps but changing is forgotten. Try another HTTP method.</p>
+                  <details><summary>Hint</summary><p>Switch the method to DELETE and target an order that is not yours.</p></details>
+                  <details><summary>Show solution</summary><p><code>DELETE /api/orders/1003</code></p></details>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="reqLabel">The request you are sending</p>
+            <pre class="query" id="reqOut" aria-labelledby="reqLabel" tabindex="0"></pre>
+            <p class="mini-label">The server's response</p>
+            <div class="resp">
+              <div class="res-head" id="resHead"></div>
+              <pre id="resBody" tabindex="0"></pre>
+            </div>
+            <p class="result" id="reqResult" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> Every request used a valid, logged-in session. No password was cracked and no clever payload was needed. The server simply never asked <em>"is this user allowed to do this to this object?"</em> This is why automated scanners often miss it: the response looks perfectly normal.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Add an authorization check to <strong>every request</strong>, on the server, using the identity from the server-side session, never from anything the client sends. For objects, that usually means adding the owner to the lookup. Flip "Fixed version" in the lab and resend the same requests.</p>
+
+        <div class="callout">
+          <strong>A common trap:</strong> the vulnerable code below is already safe from SQL injection, because it uses a parameter. A query can be perfectly parameterized and still have broken access control. Different bug, different fix.
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Language" style="margin-top:20px">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">PHP</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>app.get("/api/orders/:id", requireLogin, async (req, res) =&gt; {
+  const order = await db.query(
+    "SELECT * FROM orders WHERE id = $1", [req.params.id]);
+  res.json(order.rows[0]);
+});</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>app.get("/api/orders/:id", requireLogin, async (req, res) =&gt; {
+  const order = await db.query(
+    "SELECT * FROM orders WHERE id = $1 AND user_id = $2",
+    [req.params.id, req.session.userId]);
+  if (!order.rows[0]) return res.sendStatus(404);
+  res.json(order.rows[0]);
+});</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>@app.get("/api/orders/&lt;int:order_id&gt;")
+@login_required
+def get_order(order_id):
+    order = Order.query.get_or_404(order_id)
+    return jsonify(order.to_dict())</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>@app.get("/api/orders/&lt;int:order_id&gt;")
+@login_required
+def get_order(order_id):
+    order = Order.query.filter_by(
+        id=order_id, user_id=current_user.id).first_or_404()
+    return jsonify(order.to_dict())</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>$stmt = $pdo-&gt;prepare("SELECT * FROM orders WHERE id = ?");
+$stmt-&gt;execute([$_GET['id']]);
+echo json_encode($stmt-&gt;fetch());</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>$stmt = $pdo-&gt;prepare(
+    "SELECT * FROM orders WHERE id = ? AND user_id = ?");
+$stmt-&gt;execute([$_GET['id'], $_SESSION['user_id']]);
+$order = $stmt-&gt;fetch();
+if (!$order) { http_response_code(404); exit; }
+echo json_encode($order);</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Hiding the button or link.</strong> The UI is not a security boundary. Attackers do not use your UI.</li>
+          <li><strong>Random IDs (UUIDs) alone.</strong> They stop guessing, but a leaked or shared ID still works. Keep the ownership check. Treat unguessable IDs as a bonus.</li>
+          <li><strong>Checking only on one method.</strong> Protect GET, PUT, PATCH and DELETE. Attackers try the ones you forgot.</li>
+          <li><strong>Trusting a cookie, hidden field or unsigned token for the role.</strong> Anything the client sends can be edited.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Deny by default.</strong> New endpoints are forbidden until a rule explicitly allows them.</li>
+          <li><strong>One central place for rules.</strong> Use middleware or a policy layer instead of scattering <code>if</code> checks that someone will forget.</li>
+          <li><strong>Take identity from the server-side session</strong> or a verified, signed token, never from request parameters.</li>
+          <li><strong>Database-level backstop.</strong> In multi-tenant apps, row-level security (for example in PostgreSQL) means a forgotten check cannot leak other tenants' rows.</li>
+          <li><strong>Log and alert on access-control failures</strong> and on one account walking through many IDs (see A09). Rate-limit it.</li>
+          <li><strong>Test with two accounts.</strong> Capture a request as user A and replay it as user B. Add that to your automated tests.</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>app.get("/orders/:id", requireLogin, (req, res) =&gt;
+  Order.findById(req.params.id).then(o =&gt; res.json(o)));</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. It checks that you are logged in, not that the order is yours. Login is authentication, ownership is authorization.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>Order.findOne({ _id: req.params.id, userId: req.user.id })</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. The owner is part of the lookup and comes from the server-side session, so someone else's order simply is not found.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>if (req.cookies.role === "admin") { return res.render("admin"); }</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. A cookie is controlled by the user, so anyone can set <code>role=admin</code>. Read the role from the server-side session.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>@app.delete("/users/&lt;int:uid&gt;")
+@require_role("admin")   # role read from the server-side session
+def delete_user(uid): ...</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe, assuming the decorator checks a role the server stored at login. Note that it is applied to the DELETE endpoint itself, not only to the page that shows the button.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is broken access control? Give an example.</summary>
+            <p>It is when an application fails to enforce what a user is allowed to do, so they can act outside their permissions. Example: changing <code>/invoice/832</code> to <code>/invoice/833</code> and seeing another customer's invoice, or a normal user opening an admin page by typing its URL.</p>
+          </details>
+          <details>
+            <summary>What is the difference between horizontal and vertical privilege escalation?</summary>
+            <p>Horizontal: you access another user's resources at the same privilege level (Sam reads Priya's order). Vertical: you gain access to functions of a higher role (a customer using admin features). IDOR is typically horizontal. Missing function-level checks are typically vertical.</p>
+          </details>
+          <details>
+            <summary>Why is hiding the "Admin" button from normal users not access control?</summary>
+            <p>Hiding a button only changes what the interface shows. The endpoint behind it still exists, and anyone can call it directly with a browser, a script or a proxy. The server must enforce the rule on every request, regardless of what the UI displays.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>How would you test an application for IDOR systematically?</summary>
+            <p>Create two accounts, A and B. Perform every feature as A and record the requests. Replay each request with B's session, or swap A's object IDs into B's requests, and check whether the data or action succeeds. Test every HTTP method and every place an ID can appear (path, query, body, headers, JSON). Tools such as Burp Suite extensions can automate the replay, but you still judge whether a response is genuinely someone else's data.</p>
+          </details>
+          <details>
+            <summary>Do UUIDs fix IDOR?</summary>
+            <p>No. UUIDs make IDs hard to guess, which removes easy enumeration, but they do not enforce authorization. IDs leak through logs, emails, shared links, referrer headers and other API responses, and once someone has one, an endpoint without an ownership check still serves it. Use UUIDs as defence in depth, never as the control.</p>
+          </details>
+          <details>
+            <summary>What is mass assignment, and how can it lead to privilege escalation?</summary>
+            <p>Mass assignment happens when a framework automatically binds all fields of a request to a model. If a profile update accepts <code>{"name": "Sam", "isAdmin": true}</code> and the model has an <code>isAdmin</code> field, the user promotes themselves. Fix: allow-list exactly which fields can be set from client input (DTOs or strong parameters) and set sensitive fields only in server code.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>How would you design authorization for a multi-tenant SaaS API so a single missed check does not leak data across tenants?</summary>
+            <p>Layer it. Derive the tenant and user from a verified token or server-side session, never from request parameters. Centralise decisions in one policy layer (middleware or a policy engine) with deny-by-default. Add a database backstop such as PostgreSQL row-level security keyed on the tenant ID, so even a query that forgets a filter returns only that tenant's rows. Add automated cross-tenant tests in CI, and monitoring that alerts on one identity touching many object IDs.</p>
+          </details>
+          <details>
+            <summary>What is SSRF, why did OWASP fold it into Broken Access Control for 2025, and how do you defend against it?</summary>
+            <p>Server-side request forgery makes the server fetch a URL chosen by the attacker, so the server's network position and credentials are abused, for example to reach internal services or a cloud metadata endpoint that hands out temporary credentials. It is an access-control failure because the server is making requests the user should never be able to trigger. Defences: allow-list destinations, resolve and validate the final IP after redirects, block private and link-local ranges, disable unused URL schemes, require IMDSv2 on AWS, and give the workload minimal cloud permissions.</p>
+          </details>
+          <details>
+            <summary>In the OWASP API Security Top 10, what are BOLA, BFLA and BOPLA?</summary>
+            <p>BOLA is Broken Object Level Authorization: acting on objects you do not own (IDOR). BFLA is Broken Function Level Authorization: calling functions your role should not reach (an admin endpoint, or an unchecked DELETE). BOPLA is Broken Object Property Level Authorization: reading or writing properties you should not, covering both excessive data exposure and mass assignment. Naming them precisely shows you can map a finding to the right fix.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Authentication = who you are. Authorization = what you may do to THIS object. Check on every request, on the server."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager single" aria-label="Lesson navigation">
+        <a href="a02-security-misconfiguration.html"><small>Next</small>A02 Security Misconfiguration</a>
+      </nav>
+    </div>
+  </main>
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a01-broken-access-control.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn the OWASP Top 10 by Breaking and Fixing Real Bugs | Abbytes Academy</title>
+  <meta name="description" content="Free, interactive OWASP Top 10:2025 lessons. Exploit a vulnerable login in your browser, learn the fix, and practise easy, medium and hard interview questions. Save your progress.">
+  <link rel="canonical" href="https://academy.abbytes.in/">
+  <meta name="theme-color" content="#F5F6F8">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="Learn the OWASP Top 10 by Breaking and Fixing Real Bugs">
+  <meta property="og:description" content="Interactive OWASP Top 10:2025 lessons with hands-on demos and interview questions at three difficulty levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://abbytes.in/#org",
+        "name": "Abbytes",
+        "url": "https://abbytes.in"
+      },
+      {
+        "@type": "Course",
+        "name": "OWASP Top 10:2025 for Students",
+        "description": "Hands-on lessons on the ten most critical web application security risks, with interactive demos, secure-code fixes and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/",
+        "provider": { "@id": "https://abbytes.in/#org" },
+        "isAccessibleForFree": true,
+        "inLanguage": "en",
+        "educationalLevel": "Beginner to Advanced"
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="#topics">Topics</a>
+        <a href="#how">How it works</a>
+        <a href="#interview">Interview prep</a>
+        <div class="account" id="accountSlot">
+          <button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">OWASP Top 10:2025, taught by doing</p>
+          <h1>Learn how apps get broken, so you can build ones that don't.</h1>
+          <p class="lead">Ten lessons. In each one you read the finding, exploit it safely in your browser, fix the code, then answer the interview questions that employers actually ask.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#topics">Start learning</a>
+            <button class="btn btn-ghost" type="button" data-open-auth="signup">Create free account</button>
+          </div>
+          <p class="fine">Free. No card. Progress is saved on this device, and in your account if you sign in.</p>
+        </div>
+
+        <!-- Interactive demo: SQL injection, live -->
+        <div class="lab" aria-labelledby="labTitle">
+          <div class="lab-head">
+            <h2 id="labTitle">Try it: break this login</h2>
+            <label class="switch">
+              <input type="checkbox" id="secureToggle">
+              <span class="track" aria-hidden="true"></span>
+              <span class="switch-label">Fixed version</span>
+            </label>
+          </div>
+
+          <form class="lab-form" id="labForm" autocomplete="off" novalidate>
+            <label for="labUser">Username</label>
+            <input id="labUser" name="u" type="text" placeholder="admin" spellcheck="false" autocapitalize="off">
+            <label for="labPass">Password</label>
+            <input id="labPass" name="p" type="text" placeholder="anything" spellcheck="false" autocapitalize="off">
+            <button class="btn btn-primary" type="submit">Log in</button>
+          </form>
+
+          <div class="try-row">
+            <span>Try an input:</span>
+            <button type="button" class="chip" data-payload="admin'--">admin'--</button>
+            <button type="button" class="chip" data-payload="' OR '1'='1">' OR '1'='1</button>
+          </div>
+
+          <p class="mini-label" id="queryLabel">What the database receives</p>
+          <pre class="query" id="queryOut" aria-labelledby="queryLabel" tabindex="0"></pre>
+
+          <p class="result" id="labResult" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how" aria-labelledby="howTitle">
+      <div class="wrap">
+        <h2 id="howTitle">Every lesson follows the same four steps</h2>
+        <p class="section-lead">Same rhythm each time, so you spend your effort on the security, not on figuring out the page.</p>
+        <ol class="steps">
+          <li>
+            <h3>Read the finding</h3>
+            <p>A short, plain explanation with a real-world breach, written like a pentest report.</p>
+          </li>
+          <li>
+            <h3>Break it</h3>
+            <p>A small vulnerable app in your browser. Change the request, see what leaks.</p>
+          </li>
+          <li>
+            <h3>Fix it</h3>
+            <p>Vulnerable code beside secure code. Learn the one change that closes the hole.</p>
+          </li>
+          <li>
+            <h3>Prove it</h3>
+            <p>Interview questions at easy, medium and hard levels. Mark the lesson done and it is saved.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- TOPICS -->
+    <section class="section section-tint" id="topics" aria-labelledby="topicsTitle">
+      <div class="wrap">
+        <div class="topics-head">
+          <div>
+            <h2 id="topicsTitle">The OWASP Top 10:2025</h2>
+            <p class="section-lead">Work in order or jump to what you need. Tick a lesson when you are done.</p>
+          </div>
+          <div class="progress" aria-live="polite">
+            <div class="progress-text"><strong id="doneCount">0</strong> of 10 complete</div>
+            <div class="bar" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="doneBar"><span></span></div>
+          </div>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter by level">
+          <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="1" aria-pressed="false">Beginner</button>
+          <button type="button" class="filter" data-filter="2" aria-pressed="false">Intermediate</button>
+          <button type="button" class="filter" data-filter="3" aria-pressed="false">Advanced</button>
+        </div>
+
+        <ul class="topic-list" id="topicList">
+
+          <li class="topic" data-slug="a01-broken-access-control" data-level="1">
+            <span class="code">A01</span>
+            <div class="topic-body">
+              <h3><a href="topics/a01-broken-access-control.html">Broken Access Control</a></h3>
+              <p>People reach data or actions they should never see. Change /orders/1001 to /orders/1002 and read someone else's order.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="1" title="Beginner"><i></i><i></i><i></i><b>Beginner</b></span><span class="time">25 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A01 Broken Access Control as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a02-security-misconfiguration" data-level="1">
+            <span class="code">A02</span>
+            <div class="topic-body">
+              <h3><a href="topics/a02-security-misconfiguration.html">Security Misconfiguration</a></h3>
+              <p>Default passwords, open admin panels, verbose errors and public cloud storage. The easiest wins for attackers.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="1" title="Beginner"><i></i><i></i><i></i><b>Beginner</b></span><span class="time">20 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A02 Security Misconfiguration as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a03-software-supply-chain-failures" data-level="2">
+            <span class="code">A03</span>
+            <div class="topic-body">
+              <h3><a href="topics/a03-software-supply-chain-failures.html">Software Supply Chain Failures</a></h3>
+              <p>A library, build step or package you trust is poisoned before it ever reaches your app.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="2" title="Intermediate"><i></i><i></i><i></i><b>Intermediate</b></span><span class="time">25 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A03 Software Supply Chain Failures as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a04-cryptographic-failures" data-level="2">
+            <span class="code">A04</span>
+            <div class="topic-body">
+              <h3><a href="topics/a04-cryptographic-failures.html">Cryptographic Failures</a></h3>
+              <p>Weak or missing encryption exposes passwords, tokens and personal data, in transit or at rest.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="2" title="Intermediate"><i></i><i></i><i></i><b>Intermediate</b></span><span class="time">30 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A04 Cryptographic Failures as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a05-injection" data-level="1">
+            <span class="code">A05</span>
+            <div class="topic-body">
+              <h3><a href="topics/a05-injection.html">Injection</a></h3>
+              <p>Untrusted input becomes part of a command or query: SQL, OS commands, NoSQL, templates. The demo above is this one.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="1" title="Beginner"><i></i><i></i><i></i><b>Beginner</b></span><span class="time">35 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A05 Injection as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a06-insecure-design" data-level="3">
+            <span class="code">A06</span>
+            <div class="topic-body">
+              <h3><a href="topics/a06-insecure-design.html">Insecure Design</a></h3>
+              <p>The flaw is in the plan, not the code. Threat modelling and business-logic abuse such as coupon races and skipped steps.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="3" title="Advanced"><i></i><i></i><i></i><b>Advanced</b></span><span class="time">30 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A06 Insecure Design as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a07-authentication-failures" data-level="2">
+            <span class="code">A07</span>
+            <div class="topic-body">
+              <h3><a href="topics/a07-authentication-failures.html">Authentication Failures</a></h3>
+              <p>Weak login, session and password-reset flows let attackers become someone else.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="2" title="Intermediate"><i></i><i></i><i></i><b>Intermediate</b></span><span class="time">30 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A07 Authentication Failures as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a08-software-data-integrity-failures" data-level="3">
+            <span class="code">A08</span>
+            <div class="topic-body">
+              <h3><a href="topics/a08-software-data-integrity-failures.html">Software or Data Integrity Failures</a></h3>
+              <p>Code, updates or serialized data are trusted without proof that nobody tampered with them.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="3" title="Advanced"><i></i><i></i><i></i><b>Advanced</b></span><span class="time">30 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A08 Software or Data Integrity Failures as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a09-logging-alerting-failures" data-level="2">
+            <span class="code">A09</span>
+            <div class="topic-body">
+              <h3><a href="topics/a09-logging-alerting-failures.html">Security Logging &amp; Alerting Failures</a></h3>
+              <p>The attack happens and nobody notices, because the right events are never recorded or acted on.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="2" title="Intermediate"><i></i><i></i><i></i><b>Intermediate</b></span><span class="time">20 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A09 Security Logging and Alerting Failures as complete"></button>
+          </li>
+
+          <li class="topic" data-slug="a10-mishandling-exceptional-conditions" data-level="2">
+            <span class="code">A10</span>
+            <div class="topic-body">
+              <h3><a href="topics/a10-mishandling-exceptional-conditions.html">Mishandling of Exceptional Conditions</a></h3>
+              <p>Errors and edge cases leave the app unsafe or unpredictable. Learn fail-open versus fail-closed.</p>
+            </div>
+            <div class="meta"><span class="level" data-l="2" title="Intermediate"><i></i><i></i><i></i><b>Intermediate</b></span><span class="time">20 min</span></div>
+            <button type="button" class="tick" aria-pressed="false" aria-label="Mark A10 Mishandling of Exceptional Conditions as complete"></button>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INTERVIEW PREP -->
+    <section class="section" id="interview" aria-labelledby="intTitle">
+      <div class="wrap">
+        <h2 id="intTitle">Interview questions, three levels</h2>
+        <p class="section-lead">A taste of what is inside each lesson. Try answering out loud first, then open the answer.</p>
+
+        <div class="tabs" role="tablist" aria-label="Difficulty">
+          <button role="tab" class="tab is-active" id="tab-easy" aria-controls="panel-easy" aria-selected="true" data-tab="easy">Easy</button>
+          <button role="tab" class="tab" id="tab-medium" aria-controls="panel-medium" aria-selected="false" data-tab="medium" tabindex="-1">Medium</button>
+          <button role="tab" class="tab" id="tab-hard" aria-controls="panel-hard" aria-selected="false" data-tab="hard" tabindex="-1">Hard</button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-easy" aria-labelledby="tab-easy">
+          <details>
+            <summary><span class="qtag">A01</span>What is the difference between authentication and authorization?</summary>
+            <p>Authentication proves who you are (a password, a passkey, a one-time code). Authorization decides what you are allowed to do once the system knows who you are. Broken Access Control is an authorization failure: the user is genuinely logged in but can do more than they should.</p>
+          </details>
+          <details>
+            <summary><span class="qtag">A05</span>What is SQL injection and what is the primary defence?</summary>
+            <p>SQL injection happens when user input is concatenated into a query, so the input can change the query's structure. The primary defence is parameterized queries (prepared statements), which send the SQL and the data separately so input can never be executed as code. Input validation and least-privilege database accounts are useful extras, not replacements.</p>
+          </details>
+          <details>
+            <summary><span class="qtag">A02</span>Give three examples of security misconfiguration.</summary>
+            <p>Default credentials left on an admin panel, a publicly readable cloud storage bucket, and detailed stack traces shown to users in production. Others: directory listing enabled, unnecessary ports or services exposed, and missing security headers.</p>
+          </details>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-medium" aria-labelledby="tab-medium" hidden>
+          <details>
+            <summary><span class="qtag">A01</span>What is an IDOR and how would you test for it?</summary>
+            <p>An Insecure Direct Object Reference is when the app exposes an identifier (such as /invoice/832) and does not check that the logged-in user owns that object. To test, log in as two different users, capture a request from user A, replay it with user B's session or swap in B's object ID, and see whether data comes back. The fix is a server-side ownership check on every request, not hiding or randomising IDs.</p>
+          </details>
+          <details>
+            <summary><span class="qtag">A04</span>Why is storing passwords as plain SHA-256 a bad idea?</summary>
+            <p>SHA-256 is designed to be fast, so attackers can test billions of guesses per second on a GPU, and unsalted hashes fall to precomputed tables. Use a slow, salted, purpose-built algorithm such as Argon2id, bcrypt or scrypt, with a cost factor you can raise over time.</p>
+          </details>
+          <details>
+            <summary><span class="qtag">A03</span>What is a dependency confusion attack?</summary>
+            <p>A company uses an internal package name that is not registered on the public registry. An attacker publishes a package with the same name and a higher version number to the public registry, and a misconfigured build pulls the attacker's version. Defences: scope or namespace internal packages, pin versions with lockfiles and hashes, and configure the build to fetch internal names only from the private registry.</p>
+          </details>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-hard" aria-labelledby="tab-hard" hidden>
+          <details>
+            <summary><span class="qtag">A07</span>How can a JWT implementation be abused through its algorithm header?</summary>
+            <p>Two classic flaws: servers that accept alg "none" (no signature at all), and RS256 to HS256 confusion, where the attacker signs a token with HMAC using the server's public key as the secret and the server wrongly verifies it with that same key. The fix is to fix the expected algorithm in server configuration, never trust the token's own header to choose it, and use a maintained library with up-to-date defaults.</p>
+          </details>
+          <details>
+            <summary><span class="qtag">A06</span>A coupon can be used once per user. How could an attacker use it ten times, and how do you stop it?</summary>
+            <p>A race condition: send many parallel requests so each one checks "is it used?" before any of them records "used". The fix lives in the design: make check-and-redeem a single atomic operation, with a unique database constraint on (user, coupon), a transaction with row locking, or an idempotency key. Application-level "if not used then mark used" code alone is not enough.</p>
+          </details>
+          <details>
+            <summary><span class="qtag">A08</span>Explain insecure deserialization and how it leads to remote code execution.</summary>
+            <p>If an app deserializes attacker-controlled data using a format that can instantiate arbitrary objects (Java native serialization, Python pickle, PHP unserialize), the attacker can craft an object graph whose normal lifecycle methods run dangerous code, known as a gadget chain. Defences: never deserialize untrusted data with such formats, use plain data formats like JSON with strict schemas, sign and verify the payload, and use allow-lists of permitted classes where deserialization is unavoidable.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVE PROGRESS CTA -->
+    <section class="section-cta" aria-labelledby="ctaTitle">
+      <div class="wrap cta-card">
+        <div>
+          <h2 id="ctaTitle" data-cta-title>Save your progress across devices</h2>
+          <p data-cta-text>Create a free account to keep your completed lessons, notes and interview practice. Start on your laptop, continue on your phone.</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-cta-btn>Create free account</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://abbytes.in">abbytes.in</a>
+        <a href="#topics">Topics</a>
+        <a href="#interview">Interview prep</a>
+      </div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <!-- AUTH DIALOG -->
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden>
+        <label for="authName">Name</label>
+        <input id="authName" type="text" autocomplete="name" placeholder="What should we call you?">
+      </div>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+      </div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/progress.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

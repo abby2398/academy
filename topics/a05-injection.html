@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A05 Injection Explained: SQL Injection Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A05 Injection. Exploit a simulated SQL injection in your browser, see the secure code in Node.js, Python and PHP, and practise interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a05-injection.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A05 Injection: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on SQL injection lab with secure code fixes and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a05-injection.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A05 Injection" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A05 Injection: SQL injection lab, fixes and interview questions",
+        "description": "Explains injection flaws, includes a simulated SQL injection lab, secure code in three languages and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a05-injection.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Beginner",
+        "timeRequired": "PT35M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a05-injection">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A05</span>
+      </nav>
+      <h1>A05 Injection</h1>
+      <p class="lead">When an app mixes your input into a command, your input can become the command. This is how a login box ends up handing over a whole database.</p>
+      <div class="head-meta">
+        <span class="level" data-l="1"><i></i><i></i><i></i><b>Beginner</b></span>
+        <span class="time">35 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Injection happens when an application sends untrusted input to an <strong>interpreter</strong> (a database, an operating-system shell, a directory server, a template engine) and the interpreter cannot tell the developer's instructions from the user's data.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> A school office stamps "Release student: ______" on a form and the clerk obeys whatever is written. A student writes "Priya, and also unlock the principal's office". The clerk reads the whole line as an instruction. Nothing was "hacked". The form simply mixed the office's words and the visitor's words in one place.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>SQL injection in product search</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">High to Critical</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-89, Improper Neutralization of Special Elements used in an SQL Command</dd></div>
+          <div><dt>Affected</dt><dd>GET /search?category=</dd></div>
+          <div><dt>Impact</dt><dd>Attacker reads data they should not see, including other tables such as users and password hashes. Depending on database permissions: modify data, bypass login, or reach the server.</dd></div>
+          <div><dt>Fix</dt><dd>Use parameterized queries for every database call. Apply least privilege to the database account.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2008, attackers used SQL injection against Heartland Payment Systems and went on to steal data on roughly 130 million payment cards.</li>
+          <li>In 2015, SQL injection on TalkTalk's website exposed personal details of around 157,000 customers, and the UK regulator fined the company £400,000.</li>
+        </ul>
+
+        <h3>One root cause, many flavours</h3>
+        <p>The cause is always the same: <strong>code and data travel in the same channel</strong>. Only the interpreter changes.</p>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Type</th><th>Interpreter</th><th>What the attacker's text becomes</th></tr></thead>
+            <tbody>
+              <tr><td>SQL injection</td><td>Relational database</td><td>Extra SQL: read, change or delete rows</td></tr>
+              <tr><td>NoSQL injection</td><td>MongoDB and similar</td><td>Query operators such as <code>{"$ne": null}</code> that skip a password check</td></tr>
+              <tr><td>OS command injection</td><td>Shell</td><td>Extra commands run on the server</td></tr>
+              <tr><td>LDAP injection</td><td>Directory server</td><td>Altered search filters</td></tr>
+              <tr><td>Template injection</td><td>Template engine</td><td>Code evaluated inside the server-side template</td></tr>
+              <tr><td>Cross-site scripting</td><td>The victim's browser</td><td>JavaScript running as the victim. OWASP groups XSS under Injection too.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>Below is a simulated shop with a vulnerable search box. Nothing here connects to a real database, and the data is made up. Your job: complete the four challenges. Watch the query on the right change as you type.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Product search</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Fixed version</span>
+              </label>
+            </div>
+            <form class="lab-form" id="shopForm" autocomplete="off" novalidate>
+              <label for="shopCat">Category</label>
+              <input id="shopCat" type="text" placeholder="try: gadgets or books" spellcheck="false" autocapitalize="off">
+              <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="normal">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Search normally</strong>
+                  <p>Search for <code>gadgets</code>. This is what the developer expected.</p>
+                </div>
+              </li>
+              <li data-ch="error">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Cause an error</strong>
+                  <p>Type a single quote <code>'</code> and search. Errors show you where input meets the query.</p>
+                  <details><summary>Why does that work?</summary><p>The quote ends the category string early. The rest of the query is now broken SQL, so the database complains.</p></details>
+                </div>
+              </li>
+              <li data-ch="hidden">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Reveal unpublished products</strong>
+                  <p>The shop only shows items where <code>published = 1</code>. Make it show the internal ones too.</p>
+                  <details><summary>Hint</summary><p>Make the condition always true with <code>OR</code>, then use <code>--</code> to comment out the rest of the query, including the published check.</p></details>
+                  <details><summary>Show solution</summary><p><code>' OR 1=1--</code></p></details>
+                </div>
+              </li>
+              <li data-ch="users">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Steal the users table</strong>
+                  <p>Use the search box to read usernames and password hashes from a different table.</p>
+                  <details><summary>Hint</summary><p><code>UNION SELECT</code> glues rows from another table onto the results. Both queries must return the same number of columns. This one returns two. The table is <code>users</code> with columns <code>username</code> and <code>password_hash</code>.</p></details>
+                  <details><summary>Show solution</summary><p><code>' UNION SELECT username, password_hash FROM users--</code></p></details>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="shopQLabel">What the database receives</p>
+            <pre class="query" id="shopQuery" aria-labelledby="shopQLabel" tabindex="0"></pre>
+            <p class="mini-label">What the shop displays</p>
+            <div class="table-scroll">
+              <table class="results" id="shopTable"><thead></thead><tbody></tbody></table>
+            </div>
+            <p class="result" id="shopResult" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> The <code>' OR '1'='1</code> trick from the home page only shows <em>published</em> products here. SQL runs <code>AND</code> before <code>OR</code>, so the published check still applies. Only the <code>--</code> comment removes it. Real injections often need this kind of fine detail.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>The fix is to stop building queries from strings. With a <strong>parameterized query</strong> (also called a prepared statement), the SQL text is sent first with placeholders, and the values are sent separately. The database never reads values as SQL, whatever they contain. Flip the "Fixed version" switch in the lab to see it.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">PHP</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>const sql = "SELECT name, price FROM products " +
+            "WHERE category = '" + req.query.category + "' " +
+            "AND published = 1";
+const rows = await db.query(sql);</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>const sql = "SELECT name, price FROM products " +
+            "WHERE category = $1 AND published = 1";
+const rows = await db.query(sql, [req.query.category]);</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>cur.execute(
+    f"SELECT name, price FROM products "
+    f"WHERE category = '{category}' AND published = 1"
+)</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>cur.execute(
+    "SELECT name, price FROM products "
+    "WHERE category = %s AND published = 1",
+    (category,),
+)</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>$sql = "SELECT name, price FROM products
+        WHERE category = '$category' AND published = 1";
+$rows = $pdo-&gt;query($sql);</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>$stmt = $pdo-&gt;prepare(
+    "SELECT name, price FROM products
+     WHERE category = :cat AND published = 1"
+);
+$stmt-&gt;execute([':cat' =&gt; $category]);</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Escaping quotes by hand.</strong> Easy to miss a case, and useless when the input is a number or a column name.</li>
+          <li><strong>Blocking words like UNION or OR.</strong> Attackers change case, add comments or encode. Block lists lose.</li>
+          <li><strong>Checking only in the browser.</strong> Anyone can send a request without your page. Validate on the server.</li>
+          <li><strong>Relying on a firewall (WAF) alone.</strong> It can slow attackers down. It does not fix the bug.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li>Parameterize every query, including ones inside "internal" code and stored procedures.</li>
+          <li>Table and column names cannot be parameters. For things like <code>ORDER BY</code>, map user choices to a fixed allow-list.</li>
+          <li>Give the app's database account only the permissions it needs, so a bug cannot read the users table or run system commands.</li>
+          <li>Never show raw database errors to users. Log them privately (see A09 and A10).</li>
+          <li>ORMs help, but raw-query escape hatches in an ORM can be just as vulnerable.</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>query = "SELECT * FROM users WHERE id = " + user_id</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. A number needs no quotes to break out, so input like <code>1 OR 1=1</code> works. Numeric fields are injectable too.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>cursor.execute("SELECT * FROM users WHERE email = %s", (email,))</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. The value travels as a parameter, separate from the SQL text.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>db.query(`SELECT * FROM orders ORDER BY ${req.query.sort}`)</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. Template strings are still string building. Column names cannot be parameters, so compare <code>sort</code> against an allow-list instead.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>User.objects.filter(email=email)</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. The Django ORM parameterizes the value for you. It would only turn risky if you switched to a raw query built from strings.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is injection, and what is the root cause?</summary>
+            <p>Injection is when untrusted input is sent to an interpreter as part of a command or query and gets executed as code. The root cause is mixing code and data in one string. The fix is to keep them separate, for example with parameterized queries.</p>
+          </details>
+          <details>
+            <summary>Name three kinds of injection other than SQL.</summary>
+            <p>OS command injection, NoSQL injection, LDAP injection, server-side template injection and cross-site scripting (XSS) are all valid. Each is the same idea aimed at a different interpreter.</p>
+          </details>
+          <details>
+            <summary>Why is validating input only in the browser not a defence?</summary>
+            <p>The attacker controls the client. They can use a proxy such as Burp Suite or a script to send any request directly to the server, skipping your JavaScript. Security checks must run on the server.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>Explain UNION-based SQL injection. Why does the column count matter?</summary>
+            <p>UNION appends the results of a second SELECT to the first, so an attacker can read other tables through a page that displays the original results. Both SELECTs must return the same number of columns with compatible types, so attackers first find the count (for example by trying <code>ORDER BY n</code> or <code>UNION SELECT NULL,...</code>) and then place the data they want into a visible column.</p>
+          </details>
+          <details>
+            <summary>What is blind SQL injection, and how do you detect it?</summary>
+            <p>In blind injection the page shows no query output or errors, but the app's behaviour still depends on the injected condition. Boolean-based: the page differs between true and false conditions. Time-based: the injected condition makes the database sleep, and a delayed response confirms it. It is slower to exploit but just as serious.</p>
+          </details>
+          <details>
+            <summary>Can an application that uses an ORM still be vulnerable?</summary>
+            <p>Yes. ORMs parameterize their normal query builders, but most also offer raw-query functions, and developers sometimes build filters, sort fields or table names from user input as strings. Any string-built SQL is injectable, ORM or not. In code review, search for raw query calls.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>Prepared statements cannot parameterize ORDER BY or table names. How do you stay safe?</summary>
+            <p>Use an allow-list: map the user's choice to a fixed set of known-safe identifiers in your code (for example <code>{"price": "price", "name": "name"}</code>), reject anything not in the map, and insert only the mapped value into the query. Never pass the user's raw string, even after "cleaning" it.</p>
+          </details>
+          <details>
+            <summary>What is second-order SQL injection?</summary>
+            <p>The malicious input is stored safely at first (for example in a username at registration, using a parameterized insert) and is later read back from the database and concatenated into a different query by another part of the app that trusts it. It evades testing that only looks at immediate responses. The lesson: treat data from your own database as untrusted too, and parameterize everywhere.</p>
+          </details>
+          <details>
+            <summary>How can SQL injection escalate beyond reading data, and what limits the damage?</summary>
+            <p>Depending on the database and its permissions, attackers can modify or delete data, bypass authentication, read or write files on the server, or in some configurations run operating-system commands (for example through features like xp_cmdshell on SQL Server, if enabled and permitted). Limits: least-privilege database accounts, disabling dangerous features, network segmentation so the database server cannot reach everything, and monitoring for unusual queries.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Injection = data treated as code. Fix = parameterized queries + allow-list for identifiers."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a04-cryptographic-failures.html"><small>Previous</small>A04 Cryptographic Failures</a>
+        <a href="a06-insecure-design.html"><small>Next</small>A06 Insecure Design</a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+</body>
+</html>
