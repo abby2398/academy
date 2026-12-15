@@ -161,3 +161,13 @@
 .score .ok .mark { background: var(--safe); }
 .score .no .mark { background: var(--exploit); }
 .score .no { color: #7D1330; }
+
+/* ---------- Package install console (A03 lab) ---------- */
+.world { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); font-size: .92rem; color: var(--slate); }
+.world strong { color: var(--ink); }
+.world ul { margin: 6px 0 0; padding-left: 18px; }
+.opts { display: grid; gap: 10px; margin: 4px 0 6px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; font-size: .93rem; cursor: pointer; line-height: 1.4; }
+.opt input { width: 20px; height: 20px; min-height: 0; margin-top: 1px; flex: none; accent-color: var(--signal); }
+.opt code { white-space: nowrap; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }

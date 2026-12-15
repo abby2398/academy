@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A03 Software Supply Chain Failures: Dependency Confusion Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A03 Software Supply Chain Failures. Run a simulated dependency confusion attack, then fix it with scoped registries, lockfile hashes and pinned CI, and practise interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a03-software-supply-chain-failures.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A03 Software Supply Chain Failures: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on dependency confusion lab with supply chain defences and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a03-software-supply-chain-failures.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A03 Software Supply Chain Failures" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A03 Software Supply Chain Failures: dependency confusion lab, fixes and interview questions",
+        "description": "Explains software supply chain failures, includes a simulated dependency confusion lab, defences for npm, pip and CI pipelines and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a03-software-supply-chain-failures.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Intermediate",
+        "timeRequired": "PT25M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a03-software-supply-chain-failures">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A03</span>
+      </nav>
+      <h1>A03 Software Supply Chain Failures</h1>
+      <p class="lead">Your app is mostly other people's code. If a library, a build step or an update gets poisoned before it reaches you, the attacker is inside your product before you wrote a single line.</p>
+      <div class="head-meta">
+        <span class="level" data-l="2"><i></i><i></i><i></i><b>Intermediate</b></span>
+        <span class="time">25 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Software supply chain failures are weaknesses in how software is <strong>built, distributed and updated</strong>: third-party libraries and packages, build tools and CI pipelines, update mechanisms, developer tools and container images. OWASP widened this category in 2025. It grew out of 2021's "Vulnerable and Outdated Components" to cover the whole chain, not just old libraries with known bugs.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> A restaurant can have a spotless kitchen and still make customers ill if a supplier's delivery is swapped, mislabelled or poisoned on the way. The chef did nothing wrong. The kitchen trusted every box that arrived with the right label on it. Your build trusts every package that arrives with the right name on it.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Dependency confusion allows attacker-controlled code to run in the build pipeline</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">Critical</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-829 Inclusion of Functionality from Untrusted Control Sphere, CWE-494 Download of Code Without Integrity Check</dd></div>
+          <div><dt>Affected</dt><dd>package.json, .npmrc and the CI build for the billing service</dd></div>
+          <div><dt>Impact</dt><dd>The internal package name is not claimed on the public registry. An attacker publishes a higher version under that name, the build pulls it, and its install script runs on the build server with access to secrets and the ability to alter shipped code.</dd></div>
+          <div><dt>Fix</dt><dd>Scope internal packages and route them to the private registry only, commit a lockfile with integrity hashes and install from it in CI, and disable install scripts where possible.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2020, attackers inserted malicious code into the build process of SolarWinds' Orion software, and the signed update reached roughly 18,000 customers.</li>
+          <li>In 2021, security researcher Alex Birsan showed dependency confusion by publishing public packages that matched internal names, and ran code inside the build systems of many large technology companies.</li>
+          <li>In 2024, a backdoor was found in the widely used xz compression library, planted by an account that had spent years earning maintainer trust. It was caught before reaching most stable systems, largely by luck.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Known-vulnerable components</td><td>A library with a published flaw is never updated</td><td>An old logging library with a critical CVE</td></tr>
+              <tr><td>Dependency confusion</td><td>Public package outranks your private one</td><td>Public <code>acme-utils 99.0</code> beats internal <code>1.4.2</code></td></tr>
+              <tr><td>Typosquatting</td><td>Malicious package with a near-identical name</td><td><code>reqeusts</code> instead of <code>requests</code></td></tr>
+              <tr><td>Hijacked maintainer or release</td><td>A trusted package ships a malicious update</td><td>A stolen publish token pushes a new version</td></tr>
+              <tr><td>Compromised build system</td><td>The pipeline itself is tampered with</td><td>SolarWinds Orion</td></tr>
+              <tr><td>Malicious install scripts</td><td>Code runs at install time, before any review</td><td>A <code>postinstall</code> hook that sends out secrets</td></tr>
+              <tr><td>Mutable references</td><td>Tags and images can be moved after you trust them</td><td><code>uses: some/action@v1</code> or <code>image: app:latest</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>This lab is a simulated package install. Nothing is downloaded or run, and the "attacker output" is a text mock-up. This time you are not given a switch. <strong>You choose the defences</strong> and run the install to see which ones actually stop the attack.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head"><h3>Build settings</h3></div>
+
+            <div class="world">
+              <strong>The situation</strong>
+              <ul>
+                <li>Your <strong>private registry</strong> holds the company's real package, version <code>1.4.2</code>.</li>
+                <li>An attacker has published a package with the same name, version <code>1.99.0</code>, on the <strong>public registry</strong>.</li>
+              </ul>
+            </div>
+
+            <form class="lab-form" id="supForm" autocomplete="off" novalidate>
+              <label for="specSel">Version in package.json</label>
+              <select id="specSel">
+                <option value="^1.4.0" selected>^1.4.0 (any 1.x from 1.4.0)</option>
+                <option value=">=1.4.0">&gt;=1.4.0 (anything newer)</option>
+                <option value="1.4.2">1.4.2 (exact version)</option>
+              </select>
+
+              <div class="opts">
+                <label class="opt"><input type="checkbox" id="optScope"><span>Scope the internal package as <code>@acme/billing-utils</code> and route <code>@acme</code> to the private registry only</span></label>
+                <label class="opt"><input type="checkbox" id="optLock"><span>Commit a lockfile with integrity hashes and install with <code>npm ci</code></span></label>
+                <label class="opt"><input type="checkbox" id="optScripts"><span>Disable install scripts (<code>--ignore-scripts</code>)</span></label>
+                <label class="opt"><input type="checkbox" id="optTamper"><span>Extra twist: a tampered copy of version <code>1.4.2</code> is also being served from the public side</span></label>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-primary" type="submit">Run install</button>
+                <button class="btn btn-ghost" type="button" id="supReset">Reset</button>
+              </div>
+            </form>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="pwn">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Get compromised</strong>
+                  <p>Run the install with the default settings and watch which package wins.</p>
+                  <details><summary>Hint</summary><p>The package manager sees two registries and prefers the highest version that fits your range.</p></details>
+                </div>
+              </li>
+              <li data-ch="pin">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Stop it with an exact version</strong>
+                  <p>Leave everything else on default and change only the version setting.</p>
+                  <details><summary>Show solution</summary><p>Choose <code>1.4.2 (exact version)</code> and run the install.</p></details>
+                </div>
+              </li>
+              <li data-ch="scope">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Stop it by scoping the package</strong>
+                  <p>Keep a loose version range, but make it impossible for a public package to claim your name.</p>
+                  <details><summary>Show solution</summary><p>Tick the scope option and run the install with <code>^1.4.0</code>.</p></details>
+                </div>
+              </li>
+              <li data-ch="lock">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Stop a tampered release with a lockfile</strong>
+                  <p>Turn on the tampered-copy twist, then find the defence that notices the swap.</p>
+                  <details><summary>Show solution</summary><p>Tick the tampered-copy option and the lockfile option, then run the install. The hash will not match.</p></details>
+                </div>
+              </li>
+              <li data-ch="scripts">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Reduce the damage</strong>
+                  <p>Get the bad package installed but prevent its install-time code from running. Then think about whether that is enough.</p>
+                  <details><summary>Show solution</summary><p>Default settings plus <code>Disable install scripts</code>.</p></details>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="projLabel">Your project right now</p>
+            <pre class="query" id="projOut" aria-labelledby="projLabel" tabindex="0"></pre>
+            <p class="mini-label" id="logLabel">What the build does</p>
+            <pre class="query" id="logOut" aria-labelledby="logLabel" tabindex="0"></pre>
+            <p class="result" id="supResult" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> The attack needed no vulnerability in your code and no stolen password. It only needed a name and a bigger number. Also notice that <em>no single defence is the whole answer</em>: scoping stops name theft, the lockfile stops tampering, exact pins reduce surprise, and disabling scripts limits install-time damage. Real pipelines layer them.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>The principle is <strong>know exactly what you are installing, and where it came from</strong>. Route internal names only to internal registries, record exact versions and hashes, and give your pipeline as little trust and as few secrets as possible.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">npm</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">pip</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">CI pipeline</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>// package.json
+"dependencies": {
+  "acme-billing-utils": "^1.4.0"
+}
+
+# CI
+npm install</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Hardened</figcaption>
+<pre><code>// package.json (internal package is scoped)
+"dependencies": {
+  "@acme/billing-utils": "1.4.2"
+}
+
+# .npmrc
+@acme:registry=https://registry.internal.acme/
+
+# CI (uses package-lock.json hashes)
+npm ci --ignore-scripts</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code># pip considers BOTH indexes and can pick
+# the highest version from the public one
+pip install acme-billing-utils \
+  --extra-index-url https://pypi.internal.acme/simple</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Hardened</figcaption>
+<pre><code># requirements.txt, generated with hashes
+# (for example: pip-compile --generate-hashes)
+acme-billing-utils==1.4.2 \
+    --hash=sha256:&lt;hash-from-your-index&gt;
+
+# one trusted index that mirrors what you allow
+pip install --require-hashes -r requirements.txt \
+  --index-url https://pypi.internal.acme/simple</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code># GitHub Actions workflow
+permissions: write-all
+
+steps:
+  - uses: some-org/deploy-action@v1   # tag can move
+    env:
+      CLOUD_KEY: ${{ secrets.CLOUD_KEY }}</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Hardened</figcaption>
+<pre><code># GitHub Actions workflow
+permissions:
+  contents: read
+
+steps:
+  # pinned to a full commit SHA, not a movable tag
+  - uses: some-org/deploy-action@&lt;40-char-commit-sha&gt;
+    # secrets only in the job that needs them</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>"Always use the latest version."</strong> The latest version is exactly what an attacker publishes. Update deliberately, with review, not automatically.</li>
+          <li><strong>Trusting popular packages blindly.</strong> Download counts and stars can be faked, and maintainer accounts get hijacked.</li>
+          <li><strong>Scanning for known CVEs only.</strong> Software composition analysis finds published flaws. It does not reliably catch a brand-new malicious package or a tampered build.</li>
+          <li><strong>Keeping internal package names secret.</strong> Names leak through lockfiles, error messages and public repositories.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Know what you ship.</strong> Keep a software bill of materials (SBOM), including transitive dependencies.</li>
+          <li><strong>Lockfiles and hashes</strong> committed and enforced in CI.</li>
+          <li><strong>One controlled registry.</strong> Use an internal proxy that allows approved packages and can hold brand-new releases for a few days before they are adopted.</li>
+          <li><strong>Claim your names.</strong> Register internal package names on public registries, or use scopes and namespaces you control.</li>
+          <li><strong>Least-privilege pipelines.</strong> Short-lived credentials, secrets only where needed, and no long-lived keys in CI.</li>
+          <li><strong>Signed artifacts and provenance.</strong> Frameworks such as SLSA and tools such as Sigstore let you verify where a build came from.</li>
+          <li><strong>Protect your own publishing.</strong> Multi-factor authentication for maintainers and tightly scoped publish tokens.</li>
+          <li><strong>Watch for advisories</strong> with tools such as Dependabot or OSV scanning, and patch known-vulnerable components quickly.</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>pip install internal-utils \
+  --extra-index-url https://pypi.internal.corp/simple</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. With an extra index pip picks the highest version from either index, so a public package named <code>internal-utils</code> with a high version wins. Use a single trusted index.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>npm ci --ignore-scripts</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe, and a good pattern. It installs exactly what the lockfile records, checks hashes, and skips install-time scripts. It does not replace reviewing what goes into the lockfile.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>"dependencies": {
+  "left-pad-utils": "*"
+}</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. <code>*</code> accepts any version, including a malicious new one. Pin a version or a narrow range and rely on a lockfile.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>- uses: some-org/release-action@8f4b1c2d9e0a...   # v2.1.0</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. A full commit SHA cannot be moved to different code the way a tag can. Keep the human-readable version in a comment and update the SHA deliberately.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is a software supply chain attack?</summary>
+            <p>An attack that targets the things you build on rather than your own code: libraries, package registries, build systems, update channels or container images. By compromising one trusted component, the attacker reaches everyone who uses it. SolarWinds in 2020 is the classic example.</p>
+          </details>
+          <details>
+            <summary>What is an SBOM and why does it matter?</summary>
+            <p>A software bill of materials is an inventory of every component and version in an application, including transitive dependencies. When a new vulnerability or compromised package is announced, an SBOM lets you answer "are we affected, and where?" in minutes instead of days.</p>
+          </details>
+          <details>
+            <summary>Why is automatically pulling the "latest" version risky?</summary>
+            <p>You trust whatever was published most recently without review. If a maintainer account is hijacked or a malicious version is published, you install it immediately. Pin versions, use lockfiles and adopt updates deliberately, ideally after a short delay and review.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>Explain dependency confusion and give three defences.</summary>
+            <p>An organisation uses an internal package name that is not registered publicly. The attacker publishes a package with that name and a higher version to the public registry, and a build configured to look in both places picks the higher version and runs the attacker's code. Defences: scope or namespace internal packages and route that scope to the private registry only, register your names publicly or use a single controlled proxy registry, and use lockfiles with integrity hashes and exact pins.</p>
+          </details>
+          <details>
+            <summary>What is typosquatting and how do you reduce the risk?</summary>
+            <p>Publishing a malicious package whose name is a near-miss of a popular one (for example a swapped letter), hoping developers mistype it. Reduce the risk by installing from a vetted internal allow-list or proxy, reviewing new dependencies before they are added, checking publisher and age of unfamiliar packages, and using tooling that flags suspicious names.</p>
+          </details>
+          <details>
+            <summary>What is the difference between a version range and a lockfile, and why use <code>npm ci</code> in CI?</summary>
+            <p>A range such as <code>^1.4.0</code> says what versions are acceptable, so two installs on different days can produce different results. A lockfile records the exact resolved versions and integrity hashes. <code>npm ci</code> installs exactly the lockfile contents and fails if they do not match <code>package.json</code> or a hash check, making builds reproducible and tamper-evident.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>How would you defend against a SolarWinds-style attack on your build pipeline?</summary>
+            <p>Treat the build system as a high-value production system. Isolate and harden build runners, make builds ephemeral and as hermetic as possible, and require reviewed changes to pipeline definitions. Use short-lived credentials, produce signed artifacts with provenance attestations (for example SLSA levels and Sigstore) and verify them before deployment. Aim for reproducible builds so an independent rebuild can confirm the shipped binary matches the source, and monitor the build environment for unexpected processes and network connections.</p>
+          </details>
+          <details>
+            <summary>What lessons does the 2024 xz backdoor teach about open-source trust?</summary>
+            <p>A long-term social-engineering campaign gained maintainer access to a critical but under-resourced project, and the malicious build logic was present in release tarballs rather than the plain source repository, so reviewing the repo alone would not reveal it. Lessons: build from source you can verify rather than trusting release archives, compare tarballs with the repository, support and fund critical maintainers, require multiple reviewers for sensitive changes, and use behaviour-based detection, since the issue was found through an unexpected performance delay rather than a scanner.</p>
+          </details>
+          <details>
+            <summary>A critical vulnerability is announced in a widely used library. How do you find out where you use it, including transitive dependencies?</summary>
+            <p>Query your SBOMs or dependency graphs across all repositories and deployed artifacts for the affected package and version range, including indirect dependencies and bundled or shaded copies inside containers and vendor products. Prioritise by exposure (internet-facing first), patch or apply the vendor mitigation, and add detection for exploitation attempts in the meantime. Afterwards, close the gap: automate SBOM generation in CI, so the next time the question takes minutes.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Know what you install and where it came from. Scope names, pin and hash versions, least-privilege CI."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a02-security-misconfiguration.html"><small>Previous</small>A02 Security Misconfiguration</a>
+        <a href="a04-cryptographic-failures.html"><small>Next</small>A04 Cryptographic Failures</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a03-software-supply-chain-failures.js" defer></script>
+</body>
+</html>
