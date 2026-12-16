@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB2RP696"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A10 Mishandling of Exceptional Conditions: Fail-Open Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions. Make a service fail open, lose money in a failed transfer and crash on bad input, then fix it with fail-closed checks, transactions and input validation, with interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a10-mishandling-exceptional-conditions.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A10 Mishandling of Exceptional Conditions: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on fail-open, rollback and crash lab with safe error handling and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a10-mishandling-exceptional-conditions.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A10 Mishandling of Exceptional Conditions" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A10 Mishandling of Exceptional Conditions: fail-open lab, fixes and interview questions",
+        "description": "Explains the mishandling of exceptional conditions, includes a simulated service that fails open, loses money on a failed transfer and crashes on bad input, safe error handling in three stacks and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a10-mishandling-exceptional-conditions.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Intermediate",
+        "timeRequired": "PT20M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a10-mishandling-exceptional-conditions">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A10</span>
+      </nav>
+      <h1>A10 Mishandling of Exceptional Conditions</h1>
+      <p class="lead">Things go wrong in every system: bad input, a slow dependency, a missing value. What the application does in that moment decides whether it stays safe or hands an attacker an opening.</p>
+      <div class="head-meta">
+        <span class="level" data-l="2"><i></i><i></i><i></i><b>Intermediate</b></span>
+        <span class="time">20 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>This category is <strong>new in the 2025 edition</strong> of the OWASP Top 10. It covers failures to prevent, detect and correctly respond to abnormal situations: improper error handling, logic errors, systems that <em>fail open</em>, and other behaviour that appears when something unexpected happens. The weakness is rarely in the normal path. It lives in the code that runs when the normal path breaks, which is often the least tested code in the application.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> An electronic door lock that unlocks itself when the power fails is called "fail-open". For a fire exit that is exactly right, because people must be able to get out. For a vault it is a disaster, because an attacker only needs to cut the power. Neither is wrong everywhere. The mistake is never deciding in advance what the system should do when something breaks, and defaulting to whatever the code happens to do.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Authorization fails open on malformed input, failed transfers are not rolled back, and malformed requests crash the service</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">High</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-636 Not Failing Securely (Failing Open), CWE-755 Improper Handling of Exceptional Conditions, CWE-209 Error Message Containing Sensitive Information</dd></div>
+          <div><dt>Affected</dt><dd>POST /admin/refund, POST /transfer and POST /order</dd></div>
+          <div><dt>Impact</dt><dd>Unauthorized users obtain refunds by sending input the policy parser cannot read. A failed transfer destroys money without any record. A single malformed request takes the service offline for every customer. Error messages disclose database structure.</dd></div>
+          <div><dt>Fix</dt><dd>Fail closed on every security decision, make multi-step operations atomic, validate input at the boundary, add a global error handler, and return generic errors while logging the details.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2014, Apple's TLS code contained an accidentally duplicated "goto fail" line. An error path jumped past the signature check, so certificate verification was silently skipped on affected devices.</li>
+          <li>In July 2024, a faulty security-content update with a mismatch between the number of input fields the software expected and received crashed an estimated 8.5 million Windows machines. An unhandled condition in a trusted component became a worldwide outage.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Failing open</td><td>An error is treated as permission</td><td><code>catch (e) { return true; }</code> in an access check</td></tr>
+              <tr><td>Swallowed exceptions</td><td>The error is hidden and work continues</td><td>An empty <code>catch</code> block</td></tr>
+              <tr><td>Verbose errors</td><td>Details leak to the caller</td><td>SQL errors and stack traces in responses</td></tr>
+              <tr><td>Unhandled crash</td><td>One bad request stops the service</td><td>Malformed JSON kills the process</td></tr>
+              <tr><td>Partial failure</td><td>Step one succeeded, step two failed, no undo</td><td>Money debited but never credited</td></tr>
+              <tr><td>Resource leaks</td><td>Error paths skip cleanup</td><td>Connections or files never released</td></tr>
+              <tr><td>Unsafe timeouts and retries</td><td>Timeouts treated as success, or retried unsafely</td><td>A retried payment charges twice</td></tr>
+              <tr><td>Unexpected input</td><td>Null, empty, huge, negative or odd values</td><td>A 50-million-item order exhausts memory</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>This is a simulated payments service. You will not exploit a classic bug. Instead you will make things <strong>go wrong on purpose</strong> and see what the service does in those moments. Everything runs in your browser, and all names, money and errors are made up.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Fault console</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Hardened handling</span>
+              </label>
+            </div>
+
+            <div class="act">
+              <h4>1. Break the policy check</h4>
+              <p>You are a support agent and refunds are for finance only. The refund endpoint runs a policy check that parses your request headers.</p>
+              <label for="fgSel">Request</label>
+              <select id="fgSel">
+                <option value="normal">Normal request</option>
+                <option value="empty">X-User-Id header left empty</option>
+                <option value="malformed">Malformed role value (%%%)</option>
+                <option value="long">Header of 10,000 characters</option>
+              </select>
+              <div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" type="button" id="fgBtn">Request $500 refund</button></div>
+            </div>
+
+            <div class="act">
+              <h4>2. Make a transfer fail halfway</h4>
+              <p>Move money from Alice to another account. The transfer is two steps: debit, then credit.</p>
+              <div class="field-row">
+                <div>
+                  <label for="trDest">Destination</label>
+                  <select id="trDest"><option value="ACC-002">Bob (ACC-002)</option><option value="ACC-999">Unknown (ACC-999)</option></select>
+                </div>
+                <div>
+                  <label for="trAmt">Amount ($)</label>
+                  <input id="trAmt" type="number" value="100" min="1" step="1">
+                </div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="trBtn">Transfer</button></div>
+            </div>
+
+            <div class="act">
+              <h4>3. Send an unexpected order</h4>
+              <p>The order endpoint parses JSON from the request body.</p>
+              <span class="svc up" id="svcStatus">Service: UP</span>
+              <label for="crSel" style="display:block">Request body</label>
+              <select id="crSel">
+                <option value="valid">A valid order</option>
+                <option value="malformed">Malformed JSON</option>
+                <option value="huge">An order with 50,000,000 items</option>
+              </select>
+              <div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" type="button" id="crBtn">Send order</button></div>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="failopen">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Get a refund you are not allowed</strong>
+                  <p>You cannot change your role. Can you stop the policy check from working at all?</p>
+                  <details><summary>Hint</summary><p>Send something the parser cannot understand, and see what the error handler does with the failure.</p></details>
+                </div>
+              </li>
+              <li data-ch="rollback">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Make money disappear</strong>
+                  <p>Transfer to an account that does not exist. Then check the total in the system.</p>
+                </div>
+              </li>
+              <li data-ch="crash">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Take the service offline</strong>
+                  <p>Find an order that one request can use to stop the service for everyone.</p>
+                  <details><summary>Show solution</summary><p>Send the malformed JSON, or the order with 50,000,000 items.</p></details>
+                </div>
+              </li>
+              <li data-ch="shield">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Handle all three faults safely</strong>
+                  <p>Turn on hardened handling and repeat each attack. Each one should be contained.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="logLabel">What the service does</p>
+            <pre class="query" id="logOut" aria-labelledby="logLabel" tabindex="0"></pre>
+            <p class="result" id="excResult" role="status" aria-live="polite"></p>
+            <p class="mini-label">The damage</p>
+            <ul class="score" id="tally"></ul>
+            <p class="mini-label">The books</p>
+            <ul class="score" id="books"></ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> Every attack was just a request the developer did not think about. The refund check, the transfer and the order parser all worked perfectly on normal input. The security of a system is decided by what it does on its <em>worst</em> day, so the failure paths deserve the same design attention as the success path.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Decide failure behaviour <strong>on purpose</strong>. For security decisions, <strong>fail closed</strong>: if the check cannot give a clear yes, the answer is no. Make multi-step work <strong>all-or-nothing</strong>. <strong>Validate at the boundary</strong> and handle every error in one central place that logs the detail privately and tells the caller only what they need. Flip "Hardened handling" in the lab to see each rule work.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">PHP</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>async function canRefund(req) {
+  try {
+    return await policy.check(req);
+  } catch (e) {
+    return true;   // "don't block users if policy breaks"
+  }
+}
+
+app.use((err, req, res, next) =&gt; {
+  res.status(500).send(err.stack);   // leaks internals
+});</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>async function canRefund(req) {
+  try {
+    return (await policy.check(req)) === true;
+  } catch (err) {
+    logger.error({ err, requestId: req.id });
+    return false;  // fail closed
+  }
+}
+
+app.use((err, req, res, next) =&gt; {
+  logger.error({ err, requestId: req.id });
+  res.status(500).json({
+    error: "Something went wrong", requestId: req.id });
+});</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>debit(src, amount)
+credit(dst, amount)   # raises if dst is invalid,
+                      # but the money has already left src</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code># all or nothing: any exception rolls everything back
+with db.transaction():
+    debit(src, amount)
+    credit(dst, amount)
+
+# and validate before starting
+if not account_exists(dst):
+    return {"error": "Invalid destination"}, 400</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>ini_set("display_errors", "1");  // shown to visitors
+
+$pdo = new PDO($dsn);            // never released if
+$row = $pdo-&gt;query($sql)-&gt;fetch();  // later code throws</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>ini_set("display_errors", "0");
+ini_set("log_errors", "1");
+
+try {
+    $stmt = $pdo-&gt;prepare($sql);
+    $stmt-&gt;execute($params);
+} catch (Throwable $e) {
+    error_log((string) $e);
+    http_response_code(500);
+    echo json_encode(["error" =&gt; "Something went wrong"]);
+} finally {
+    $pdo = null;                 // always release
+}</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Empty catch blocks to "keep the app running".</strong> Swallowing an error hides the problem and lets the code continue in a broken state.</li>
+          <li><strong>Catching everything and carrying on as if nothing happened.</strong> Continuing after a failed check or a half-finished step is how fail-open bugs are born.</li>
+          <li><strong>Detailed errors "to help support".</strong> Give support a reference ID and keep the details in the log (see A09).</li>
+          <li><strong>Retrying forever.</strong> Blind retries can duplicate side effects such as double charges and amplify an outage. Use limits, backoff and idempotency keys.</li>
+          <li><strong>Relying on an automatic restart.</strong> A restart makes a crash shorter, but an attacker can simply repeat it, and crash loops make things worse.</li>
+          <li><strong>Testing only the happy path.</strong> The bugs here appear exactly where tests usually do not look.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Decide failure modes in advance.</strong> Fail closed for security decisions. Where fail-open is justified, such as a safety exit, document it as a deliberate choice.</li>
+          <li><strong>Validate input at the boundary:</strong> type, size, range and shape, before any business logic runs.</li>
+          <li><strong>Centralise error handling</strong> with a global handler so every path returns consistent, safe responses.</li>
+          <li><strong>Atomic operations and idempotency.</strong> Use transactions, and idempotency keys so repeated requests do not repeat effects.</li>
+          <li><strong>Release resources on every path</strong> with <code>finally</code>, context managers or equivalents.</li>
+          <li><strong>Limits and timeouts everywhere:</strong> request sizes, memory, connection pools, rate limits and circuit breakers, so one failure cannot cascade.</li>
+          <li><strong>Log with context and alert on spikes</strong> in exceptions or denials (see A09).</li>
+          <li><strong>Test the failure paths:</strong> fuzzing, boundary values, fault injection and chaos testing.</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>try { return await checkPermission(user, action); }
+catch (e) { return true; }</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. If the permission check fails or throws, the request is allowed. It fails open. An attacker only has to make the check error out. Return false and log the error.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>with db.transaction():
+    debit(src, amount)
+    credit(dst, amount)</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. If either step raises, the transaction rolls back, so the money is never half-moved.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>try { processOrder(order); }
+catch (e) { /* ignore */ }</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. The error is swallowed, so the order may be half-processed, the customer is told nothing and nobody can see the problem. Handle it, roll back, log it and return a clear failure.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>const body = schema.safeParse(req.body);
+if (!body.success)
+  return res.status(400).json({ error: "Invalid request" });</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. Input is validated at the boundary against a schema, and a failure produces a clean, generic response instead of an exception deep in the code.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What do "fail open" and "fail closed" mean? Which is right for security decisions?</summary>
+            <p>Fail open means that when a component errors, the system allows the action. Fail closed means it denies the action. For security decisions such as authentication and authorization, fail closed is the safe default, because an attacker can often trigger errors on purpose. Some safety systems, like fire exits, are intentionally fail-open, so the choice should be deliberate and documented.</p>
+          </details>
+          <details>
+            <summary>What is an unhandled exception, and why can it be a security problem?</summary>
+            <p>It is an error that nothing in the program catches. Depending on the platform it may crash the process, giving an easy denial of service, leave data half-updated, or print a stack trace with internal details. A global handler and input validation turn these into controlled, generic responses.</p>
+          </details>
+          <details>
+            <summary>What should an error message shown to users contain?</summary>
+            <p>A short generic message and a reference or request ID, nothing about internals. The full details, such as stack trace, query and parameters, go to a private log that your team can search with the reference ID. Detailed messages help attackers map your system.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>What is the difference between swallowing an exception and handling it?</summary>
+            <p>Swallowing catches the error and does nothing, so the failure is hidden and the code continues as if it had succeeded. Handling means deciding what the right response is: recover if that is safe, otherwise stop, undo partial work, log with context, and return a controlled error. The test is whether the system is left in a consistent, safe state and someone can find out what happened.</p>
+          </details>
+          <details>
+            <summary>Why do partial failures matter, and how do you make multi-step operations safe?</summary>
+            <p>If step one commits and step two fails, the system ends up inconsistent: money debited but not credited, inventory reserved but no order. Make the operation atomic with a database transaction, or for operations that cross services use patterns such as sagas with compensating actions, and make steps idempotent so retries are safe. Add reconciliation to detect any inconsistency that slips through.</p>
+          </details>
+          <details>
+            <summary>How can poor resource handling lead to denial of service?</summary>
+            <p>Error paths that skip cleanup leak connections, file handles or memory until the service runs out. Unbounded input does the same: huge bodies, deeply nested data, decompression bombs or catastrophic regular expressions. Defences: release resources in <code>finally</code> or context managers, set limits and timeouts on sizes, pools and request duration, validate input early, and apply rate limits and circuit breakers.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>How would you design error handling across microservices so failures do not fail open or cascade?</summary>
+            <p>Agree failure modes per call: authorization and validation dependencies fail closed, and non-critical enrichment degrades gracefully. Use timeouts on every outbound call, retries with exponential backoff and jitter only for idempotent operations, circuit breakers to stop hammering a failing dependency, and bulkheads to isolate resource pools. Use idempotency keys for state-changing calls and dead-letter queues for work that cannot be processed. Return consistent, generic errors at the edge, propagate a correlation ID, and alert on error-rate and latency spikes.</p>
+          </details>
+          <details>
+            <summary>How can retries and timeouts themselves create security or business problems?</summary>
+            <p>A timeout does not mean the operation failed: it may have succeeded, so treating it as failure and retrying can double-charge or duplicate side effects, while treating it as success can skip a needed step. Aggressive retries amplify load during an outage (a retry storm) and can be abused for denial of service. Use idempotency keys so repeats are safe, bounded retries with backoff and jitter, a way to query the real state of an operation, and circuit breakers.</p>
+          </details>
+          <details>
+            <summary>How would you test an application for exceptional-condition flaws?</summary>
+            <p>Combine several approaches. Fuzz inputs and test boundary values: null, empty, huge, negative, wrong types, special characters and malformed encodings. Inject faults into dependencies (timeouts, errors, slow responses, partial writes) and observe whether security checks still hold, using chaos engineering or test doubles. Use static analysis to find empty catch blocks and unchecked return values, and write negative tests asserting that errors deny access, roll back state and return generic messages. Review authorization and payment paths specifically for what happens when a call throws.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Decide failure behaviour on purpose. Fail closed, atomic transactions, validate at the boundary, generic errors with a reference ID."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a09-logging-alerting-failures.html"><small>Previous</small>A09 Security Logging &amp; Alerting Failures</a>
+        <a href="/#topics"><small>Finished the Top 10</small>Back to all topics</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+
+
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a10-mishandling-exceptional-conditions.js" defer></script>
+</body>
+</html>

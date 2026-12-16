@@ -228,3 +228,8 @@
 #logOut { white-space: pre-wrap; }
 #fileLog { min-height: 4.5em; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
 .log-table td:first-child { white-space: nowrap; }
+
+/* ---------- Exceptional conditions lab (A10) ---------- */
+.svc { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; font: 600 .85rem var(--font-mono); }
+.svc.up { background: var(--safe-soft); color: #0A5C40; }
+.svc.down { background: var(--exploit-soft); color: #A81C40; }
