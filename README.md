@@ -1,32 +1,84 @@
-# Abbytes Academy (academy.abbytes.in)
+# Abbytes Academy
 
-Static site: plain HTML, CSS and JavaScript. No build step. Backend: Supabase free tier.
+### Learn how applications get hacked, so you can build ones that don't.
 
-## Structure
-```
-index.html            Landing page (all SEO content is in the HTML itself)
-css/styles.css        Design tokens + components
-js/config.js          Supabase URL + anon key (you fill this in)
-js/progress.js        Local-first progress store (works without login)
-js/auth.js            Sign in / sign up / reset + sync to Supabase
-js/app.js             Lab demo, filters, tabs, progress UI
-supabase/schema.sql   Tables + Row Level Security
-assets/               favicon, og-image
-topics/               (next) one page per OWASP lesson
-```
+**Abbytes Academy** is a free, interactive cybersecurity learning platform designed to help students, aspiring security professionals and developers understand real-world web application vulnerabilities through hands-on practice.
 
-## Setup in 5 steps
-1. Supabase: create a new project (or reuse your DPDP one, tables are separate).
-2. SQL Editor: paste and run `supabase/schema.sql`.
-3. Project Settings > API: copy the Project URL and anon public key into `js/config.js`.
-4. Authentication > URL Configuration: set Site URL to `https://academy.abbytes.in`
-   and add it (plus `http://localhost:5500` for testing) to Redirect URLs.
-5. Authentication > Providers > Email: keep "Confirm email" on for production.
+Instead of simply reading about vulnerabilities, learners can explore simulated attacks, understand how security flaws work, study secure coding practices and test their knowledge through practical interview questions.
 
-## Test locally
-`python3 -m http.server 5500` inside this folder, then open http://localhost:5500
+🌐 **Website:** https://academy.abbytes.in
 
-## Deploy later
-Any static host works (Cloudflare Pages, Netlify, GitHub Pages). Point the
-`academy` CNAME record in your abbytes.in DNS to the host. Replace
-`assets/og-image.png` with a branded 1200x630 image when you have one.
+---
+
+## What You'll Learn
+
+The platform covers the **OWASP Top 10:2025**, with dedicated lessons for each security category.
+
+| ID | Topic |
+|---|---|
+| A01 | Broken Access Control |
+| A02 | Security Misconfiguration |
+| A03 | Software Supply Chain Failures |
+| A04 | Cryptographic Failures |
+| A05 | Injection |
+| A06 | Insecure Design |
+| A07 | Authentication Failures |
+| A08 | Software or Data Integrity Failures |
+| A09 | Security Logging & Alerting Failures |
+| A10 | Mishandling of Exceptional Conditions |
+
+## Learning Experience
+
+Every lesson follows a practical, four-step approach:
+
+- **Read:** Understand the vulnerability, its impact and real-world security implications.
+- **Break:** Explore simulated vulnerabilities through interactive browser-based labs.
+- **Fix:** Learn how to remediate vulnerabilities and implement secure coding practices.
+- **Prove:** Test your understanding with interview questions at easy, medium and hard difficulty levels.
+
+## Key Features
+
+- Free and interactive cybersecurity lessons.
+- Browser-based vulnerability demonstrations.
+- Practical examples of vulnerable and secure code.
+- Secure coding guidance using Node.js, Python and PHP.
+- Interview preparation for cybersecurity roles.
+- Beginner, intermediate and advanced learning paths.
+- User accounts and cross-device learning progress.
+- Personal lesson progress and notes.
+
+## Who Is This For?
+
+- Cybersecurity students and beginners.
+- Aspiring penetration testers and VAPT professionals.
+- Application security engineers.
+- Software developers interested in secure coding.
+- Candidates preparing for cybersecurity interviews.
+
+## Our Approach
+
+We believe cybersecurity is best learned by understanding how things break and, more importantly, how to fix them.
+
+Abbytes Academy focuses on practical knowledge, security awareness and skills that can be applied to real-world application security.
+
+## Technology
+
+Built using HTML, CSS and JavaScript, with Supabase powering authentication and learning progress synchronization.
+
+## Security & Responsible Learning
+
+All practical demonstrations are designed around simulated, intentionally vulnerable applications.
+
+Practice only on systems you own or have explicit permission to test. The platform is intended for educational and defensive security purposes.
+
+## About Abbytes
+
+Abbytes is a technology and cybersecurity initiative focused on building practical tools, resources and solutions that make technology more secure.
+
+🌐 Website: https://abbytes.in
+
+---
+
+**Learn. Break. Fix. Prove.**
+
+*Abbytes Academy — Practical cybersecurity starts here.*
