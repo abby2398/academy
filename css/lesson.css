@@ -185,3 +185,46 @@
 .est { margin: 10px 0 0; font-size: .9rem; color: var(--slate); }
 .opt input[type=radio] { border-radius: 50%; }
 .results td:nth-child(2) { max-width: 190px; }
+
+/* ---------- Checkout lab + STRIDE (A06) ---------- */
+.act { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.act h4 { margin: 0 0 4px; font: 600 1rem var(--font-head); }
+.act p { font-size: .9rem; color: var(--slate); margin: 0 0 10px; }
+.act .btn-row { margin-top: 0; }
+.act input[type=number] { min-height: 44px; width: 110px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font: 500 .95rem var(--font-mono); }
+.act input[type=range] { width: 100%; accent-color: var(--signal); min-height: 32px; }
+.act label { font-size: .85rem; font-weight: 600; color: var(--slate); }
+.score .val { font-family: var(--font-mono); font-weight: 600; }
+.stride { display: grid; gap: 14px; margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
+.stride-item { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.stride-item > p:first-child { margin-bottom: 10px; max-width: none; }
+.stride-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.stride-opts button { min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; }
+.stride-opts button:hover:not(:disabled) { border-color: var(--ink); }
+.stride-opts button:disabled { opacity: .5; cursor: default; }
+.stride-item.is-right { border-color: #9FD8C0; }
+.stride-item.is-wrong { border-color: #F2A4B8; }
+.stride-item.is-right .spot-fb { color: var(--safe); }
+.stride-item.is-wrong .spot-fb { color: #A81C40; }
+.stride-score { margin-top: 12px; font: 600 .95rem var(--font-mono); }
+.stride-key { margin-top: 10px; font-size: .9rem; color: var(--slate); max-width: 68ch; }
+
+/* ---------- Login attack lab (A07) ---------- */
+.act select, .act input[type=text] { min-height: 44px; width: 100%; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 500 .9rem var(--font-mono); }
+.act select:focus, .act input[type=text]:focus { border-color: var(--signal); outline: 2px solid var(--signal-soft); }
+.act .field-row { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 10px; }
+.act .field-row > div { display: grid; gap: 6px; }
+.pairs { list-style: none; margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); font: 400 .8rem/1.7 var(--font-mono); overflow-wrap: anywhere; }
+#logOut { max-height: 340px; overflow: auto; }
+#jwtOut { min-height: 0; margin-bottom: 10px; font-size: .78rem; }
+
+/* ---------- Integrity lab (A08) ---------- */
+#ckOut, #dsOut { min-height: 0; margin-bottom: 10px; font-size: .78rem; overflow-wrap: anywhere; }
+.act .opt { margin: 0 0 10px; }
+
+/* ---------- Logging lab (A09) ---------- */
+.act textarea { width: 100%; min-height: 84px; padding: 10px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 500 .85rem/1.5 var(--font-mono); resize: vertical; }
+.act textarea:focus { border-color: var(--signal); outline: 2px solid var(--signal-soft); }
+#logOut { white-space: pre-wrap; }
+#fileLog { min-height: 4.5em; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
+.log-table td:first-child { white-space: nowrap; }

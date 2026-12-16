@@ -6,5 +6,9 @@
   <url><loc>https://academy.abbytes.in/topics/a02-security-misconfiguration.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://academy.abbytes.in/topics/a03-software-supply-chain-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://academy.abbytes.in/topics/a04-cryptographic-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.abbytes.in/topics/a06-insecure-design.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.abbytes.in/topics/a07-authentication-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.abbytes.in/topics/a08-software-data-integrity-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.abbytes.in/topics/a09-logging-alerting-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <!-- Add each new lesson page here as it is built -->
 </urlset>

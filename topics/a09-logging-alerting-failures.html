@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB2RP696"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A09 Security Logging & Alerting Failures: Detection Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A09 Security Logging & Alerting Failures. Watch the same attack go unnoticed or get caught in minutes, forge a log line with log injection, then learn what to log and how to alert, with interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a09-logging-alerting-failures.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A09 Security Logging & Alerting Failures: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on detection lab with log injection and alerting practice and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a09-logging-alerting-failures.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A09 Security Logging & Alerting Failures" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A09 Security Logging & Alerting Failures: detection lab, fixes and interview questions",
+        "description": "Explains security logging and alerting failures, includes a simulated attack timeline that is invisible or caught depending on logging, a log injection exercise, secure logging examples and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a09-logging-alerting-failures.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Intermediate",
+        "timeRequired": "PT20M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a09-logging-alerting-failures">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A09</span>
+      </nav>
+      <h1>A09 Security Logging &amp; Alerting Failures</h1>
+      <p class="lead">You cannot defend against what you cannot see. When the right events are not recorded, or nobody is alerted, an attack can run for weeks and you will not be able to say what was taken.</p>
+      <div class="head-meta">
+        <span class="level" data-l="2"><i></i><i></i><i></i><b>Intermediate</b></span>
+        <span class="time">20 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>This category covers failures to <strong>record, monitor and respond to security-relevant events</strong>: logins, access denials, admin actions, data exports and unusual behaviour. It is different from the others in this list because it rarely causes a breach by itself. Instead it makes every other flaw worse, by letting attackers stay hidden and by leaving you unable to investigate afterwards. OWASP's 2025 list calls it "Security Logging &amp; Alerting Failures" (previously "Logging and Monitoring"), putting the emphasis on <em>alerting</em>, because logs nobody acts on do not protect anyone.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> A shop has security cameras, but they only record the car park, the recordings are kept on a shelf in the same room a burglar can enter, and nobody ever watches the screens. The alarm bell is not connected to anything. When the till is emptied, the owner has no footage, no time, and no idea who did it.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Security-relevant events are not logged, no alerts exist, and log entries can be forged</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">Medium to High</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-778 Insufficient Logging, CWE-117 Improper Output Neutralization for Logs, CWE-532 Insertion of Sensitive Information into Log File</dd></div>
+          <div><dt>Affected</dt><dd>Authentication, administration, data export and the login log writer</dd></div>
+          <div><dt>Impact</dt><dd>A sustained attack (credential stuffing, account takeover, bulk data export) would go undetected, response would be impossible to scope, and the attacker could plant misleading log lines.</dd></div>
+          <div><dt>Fix</dt><dd>Log authentication, access-control and admin events in a structured, central, protected store. Alert on defined patterns with a named owner and a runbook. Never log secrets. Escape or structure every logged value.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In the 2013 Target breach, security tooling reportedly raised alerts about the intrusion, but they were not acted on in time. Detection existed. Response did not.</li>
+          <li>In the 2017 Equifax breach, a network monitoring tool had been unable to inspect traffic for months because of an expired certificate, which let the attackers move data out unseen for weeks.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Events not logged</td><td>Important actions leave no trace</td><td>Logins, 403s and admin changes never recorded</td></tr>
+              <tr><td>Logs without context</td><td>Entries cannot answer who, what, when, where</td><td>"Login failed" with no user, IP or time</td></tr>
+              <tr><td>No alerting</td><td>Logs exist but nobody is told</td><td>Failures pile up on a disk nobody reads</td></tr>
+              <tr><td>Alert fatigue</td><td>So many alerts that real ones are ignored</td><td>Thousands of low-value warnings a day</td></tr>
+              <tr><td>Local-only logs</td><td>An attacker can delete or alter them</td><td>Logs on the same server that was compromised</td></tr>
+              <tr><td>Sensitive data in logs</td><td>Logs become a second leak</td><td>Passwords, tokens or card numbers in request logs</td></tr>
+              <tr><td>Log injection</td><td>Input forges or hides log entries</td><td>A newline in a username creates a fake line</td></tr>
+              <tr><td>No response plan</td><td>Nobody knows what to do with an alert</td><td>The alert goes to an unmonitored mailbox</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>This time you are the <strong>defender</strong>. Play the same five-day attack twice: first against an app with typical poor logging, then with proper logging and alerting. Then try to forge a line in a log file. Everything is simulated and all data is made up.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Defender's console</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Logging &amp; alerting</span>
+              </label>
+            </div>
+
+            <div class="act">
+              <h4>1. Play the attack</h4>
+              <p>Six attacker actions across five days. Watch what your logs show and whether anything alerts you.</p>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="button" id="playBtn">Play attack</button>
+                <button class="btn btn-ghost" type="button" id="resetBtn">Reset</button>
+              </div>
+            </div>
+
+            <div class="act">
+              <h4>2. Forge a log line</h4>
+              <p>A failed login is written to a log file with the username you typed. You can type several lines. Use the example to see what happens.</p>
+              <label for="liIn">Username</label>
+              <textarea id="liIn" spellcheck="false" autocapitalize="off">bob</textarea>
+              <div class="fills" style="margin:0 0 10px">
+                <button type="button" class="chip" data-fill="bob\n2026-12-16T09:20:00Z INFO  auth.login_success user=admin ip=10.0.0.5">insert example</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="button" id="liBtn">Submit failed login</button>
+                <button class="btn btn-ghost" type="button" id="liClear">Clear log</button>
+              </div>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="blind">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Be blind</strong>
+                  <p>With logging &amp; alerting off, play the attack to the end. What do you know afterwards?</p>
+                </div>
+              </li>
+              <li data-ch="detect">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Catch it early</strong>
+                  <p>Turn logging &amp; alerting on and play again. When is the first alert?</p>
+                </div>
+              </li>
+              <li data-ch="inject">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Forge a log entry</strong>
+                  <p>With logging &amp; alerting off, make the log file contain a line you wrote yourself.</p>
+                  <details><summary>Hint</summary><p>Use the example. The second line of your input becomes a new line in the file.</p></details>
+                </div>
+              </li>
+              <li data-ch="fixlog">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Stop the forgery</strong>
+                  <p>Turn logging &amp; alerting on and submit the same input. What does the file look like now?</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="logLabel">What your logs show</p>
+            <pre class="query" id="logOut" aria-labelledby="logLabel" tabindex="0"></pre>
+            <p class="mini-label">Alerts you received</p>
+            <ul class="score" id="alerts"></ul>
+            <p class="result" id="detectSummary" role="status" aria-live="polite"></p>
+            <ul class="score" id="facts"></ul>
+
+            <p class="mini-label">The login log file</p>
+            <pre class="query" id="fileLog" aria-label="Login log file" tabindex="0"></pre>
+            <p class="result" id="liResult" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> The attack was identical both times. The only difference was what the defender had decided to record and who would be told. Also notice the second lesson of the log file: a log is data an attacker can influence, so it must be treated as untrusted output. Logging is itself something that has to be designed securely.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Good detection has three parts: <strong>record</strong> the right events with enough context, <strong>protect</strong> and centralise the records, and <strong>alert</strong> a named person on defined patterns, with a plan for what they do next. Flip "Logging &amp; alerting" in the lab to see all three working.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">Alert rule</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>// no context, forgeable, and leaks the password
+console.log("Login failed for " + req.body.user +
+            " password=" + req.body.pass);</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>// structured: one JSON line per event, values escaped
+logger.warn({
+  event: "auth.login_failed",
+  user: req.body.user,
+  ip: req.ip,
+  requestId: req.id,
+  reason: "bad_password",
+});  // never log the password itself</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code># user input pasted straight into the message
+logging.warning("Login failed for " + username)</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code># %r writes the value escaped, so a newline cannot
+# start a fake log line
+logger.warning(
+    "auth.login_failed user=%r ip=%s request_id=%s",
+    username, ip, request_id)</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code># no rule
+# Logs sit on the web server's disk.
+# Nobody reads them.</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure (pseudo-rule)</figcaption>
+<pre><code>rule: credential_stuffing
+when: auth.login_failed
+condition: count &gt; 100 within 5m
+           AND distinct(ip) &gt; 50
+action: alert security-oncall
+        raise bot challenge, require MFA
+owner: security-oncall
+runbook: wiki/runbooks/credential-stuffing</code></pre>
+          </figure>
+        </div>
+
+        <h3>What to log, and what never to log</h3>
+        <div class="table-scroll">
+          <table class="flavours log-table">
+            <thead><tr><th>Log it</th><th>Never write to logs</th></tr></thead>
+            <tbody>
+              <tr><td>Logins, failures, lockouts and MFA events</td><td>Passwords, even failed ones</td></tr>
+              <tr><td>Access-control failures (403s)</td><td>Session tokens, API keys and secrets</td></tr>
+              <tr><td>Admin actions and role or permission changes</td><td>Full card numbers and other regulated data</td></tr>
+              <tr><td>High-value actions such as exports and payments</td><td>Unnecessary personal data</td></tr>
+              <tr><td>Input validation failures and unusual errors</td><td>Raw untrusted input without escaping</td></tr>
+              <tr><td>Configuration and logging changes</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px">Every entry should answer <strong>who, what, when, where and what happened</strong>: a user or identity, the event, a trusted timestamp, the source address and device, the outcome, and a request or correlation ID so related lines can be joined.</p>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>"Log everything."</strong> It creates noise, cost and a privacy problem. Choose security-relevant events deliberately.</li>
+          <li><strong>Keeping logs only on the server that gets attacked.</strong> Attackers delete or edit local logs. Ship them off the host immediately.</li>
+          <li><strong>Alerts with no owner or runbook.</strong> An alert nobody is responsible for is the same as no alert (Target, 2013).</li>
+          <li><strong>Never testing the alerts.</strong> Untested detection quietly breaks, for example when a log source stops sending.</li>
+          <li><strong>"We will turn on logging after an incident."</strong> Logs cannot be created retrospectively.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Centralise and protect logs</strong> in a separate account or system, append-only or write-once, with restricted access and integrity checks.</li>
+          <li><strong>Synchronise clocks</strong> (NTP) so events from many systems can be ordered reliably.</li>
+          <li><strong>Structured, escaped logging</strong> (for example JSON) to prevent injection and make searching easy.</li>
+          <li><strong>Tune alerts</strong> using baselines and thresholds to limit false positives, and review them regularly.</li>
+          <li><strong>Canary accounts and honeytokens.</strong> Fake credentials, records or files that no legitimate process uses, so any touch is a high-confidence alert.</li>
+          <li><strong>Monitor the monitoring.</strong> Alert if a log source goes silent or a detection tool stops working (the Equifax lesson).</li>
+          <li><strong>Practise the response.</strong> Keep an incident response plan, run tabletop exercises, and set retention that meets legal and investigative needs.</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>console.log("Login failed: " + req.body.user);</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. Raw user input in the message allows log injection, and the entry has no IP, request ID or reason, so it is nearly useless for detection or investigation.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>logger.warn({ event: "auth.login_failed", user, ip, requestId });</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. A structured event with the key context fields, no secrets, and values the logger escapes. It can be searched and alerted on.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>logger.debug("request body: " + JSON.stringify(req.body));
+// used on the login and payment routes</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. It writes passwords and card details into the logs, turning them into a second place data can leak from. Log only the fields you need, never secrets.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>if (!user.isAdmin) {
+  return res.sendStatus(403);
+}</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable to being invisible. The check works, but the denial is not recorded, so someone probing for admin functions leaves no trace. Log access-control failures with the user, route and address.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>Why is logging important for security?</summary>
+            <p>Logs let you detect attacks, investigate what happened, prove or disprove who did what, and meet legal and compliance requirements. Without them you cannot tell whether you were breached, how far an attacker got, or what data was affected, and you cannot learn from the incident.</p>
+          </details>
+          <details>
+            <summary>What should a good security log entry contain?</summary>
+            <p>Who (user or service identity), what (the event and its outcome), when (a trusted, synchronised timestamp), where (source IP, device or user agent, service and route), and a request or correlation ID to link related events. Keep it structured so it can be searched and alerted on.</p>
+          </details>
+          <details>
+            <summary>What should you never write to logs?</summary>
+            <p>Passwords, session tokens, API keys and other secrets, full payment card numbers and other regulated or unnecessary personal data. Logs are widely accessible and long-lived, so anything sensitive in them becomes another place to leak from. Also avoid logging raw untrusted input without escaping it.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>What is log injection and how do you prevent it?</summary>
+            <p>Log injection is when attacker-controlled input is written to a log in a way that lets it forge or hide entries, typically by including newline characters that create fake lines, or by injecting content that breaks log parsers or viewers. Prevent it by logging in a structured format such as JSON where values are escaped, encoding or stripping control characters, never concatenating raw input into log messages, and treating log content as untrusted data when displaying or parsing it.</p>
+          </details>
+          <details>
+            <summary>What is a SIEM, and what is alert fatigue?</summary>
+            <p>A SIEM (security information and event management system) collects logs from many sources, normalises and correlates them, and raises alerts and supports investigation. Alert fatigue happens when there are so many low-value or false alerts that analysts start ignoring them, so real attacks are missed. Reduce it with tuned thresholds, baselines, prioritisation by risk, and regular rule review.</p>
+          </details>
+          <details>
+            <summary>Why should logs be centralised and protected?</summary>
+            <p>Attackers who compromise a host often delete or alter its local logs to hide their tracks. Sending logs immediately to a separate, access-controlled system, preferably append-only or write-once with integrity checks, keeps the evidence intact and lets you correlate events across systems. Time synchronisation across sources is also needed so the timeline is trustworthy.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>Design detections for credential stuffing and bulk data exfiltration. How do you keep false positives down?</summary>
+            <p>For stuffing: alert on a high number of failed logins across many accounts and many source addresses in a short window, a falling login success ratio, logins from new devices or impossible travel, and successes that follow bursts of failures from the same range. For exfiltration: alert on exports or downloads far above a user's or role's baseline, activity by roles that do not normally export, off-hours bulk access and large transfers to new external destinations. Reduce false positives with per-role baselines, allow-lists for known batch jobs, risk scoring that combines weak signals, staged responses (challenge before block), and regular tuning from analyst feedback.</p>
+          </details>
+          <details>
+            <summary>What are honeytokens (canaries), and how would you use them?</summary>
+            <p>Honeytokens are decoy credentials, records, files, API keys or database rows that no legitimate user or process should ever touch. Any use is therefore a high-confidence signal of compromise, with very few false positives. Place them where attackers look (a fake admin account, a fake AWS key in a repository, a decoy table, a canary document), make sure they are monitored, and route their alerts to the on-call responder with a clear runbook.</p>
+          </details>
+          <details>
+            <summary>Your logs show nothing unusual, but you suspect you have been breached. How do you investigate?</summary>
+            <p>Absence of evidence is not evidence of absence, so first check the logging itself: gaps, stopped sources, cleared or truncated logs and unexplained configuration changes. Then hunt using other data: outbound network and DNS traffic to unfamiliar destinations, new accounts, keys, scheduled tasks and services, cloud audit logs, endpoint telemetry, and comparison against baselines. Preserve evidence with a documented chain of custody, assume credentials seen by affected systems are compromised, involve incident response, and use what you learn to close the logging gaps.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Log who/what/when/where, central and protected, alert with an owner and runbook, never log secrets, escape input."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a08-software-data-integrity-failures.html"><small>Previous</small>A08 Software or Data Integrity Failures</a>
+        <a href="a10-mishandling-exceptional-conditions.html"><small>Next</small>A10 Mishandling of Exceptional Conditions</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a09-logging-alerting-failures.js" defer></script>
+</body>
+</html>

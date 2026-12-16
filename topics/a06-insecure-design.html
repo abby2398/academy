@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB2RP696"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A06 Insecure Design: Race Condition Lab, Threat Modelling and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A06 Insecure Design. Exploit a coupon race condition, a skipped payment step and a negative quantity in a simulated checkout, practise STRIDE threat modelling, and prepare interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a06-insecure-design.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A06 Insecure Design: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on business logic and race condition lab with threat modelling practice and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a06-insecure-design.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A06 Insecure Design" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A06 Insecure Design: race condition lab, threat modelling and interview questions",
+        "description": "Explains insecure design, includes a simulated checkout lab with a real timing race, a STRIDE threat modelling exercise, atomic-update fixes in three languages and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a06-insecure-design.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Advanced",
+        "timeRequired": "PT30M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a06-insecure-design">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A06</span>
+      </nav>
+      <h1>A06 Insecure Design</h1>
+      <p class="lead">Some bugs cannot be fixed by writing cleaner code, because the code does exactly what the design said. Insecure design is the flaw in the plan: missing rules, missing limits, and steps nobody imagined an attacker would skip.</p>
+      <div class="head-meta">
+        <span class="level" data-l="3"><i></i><i></i><i></i><b>Advanced</b></span>
+        <span class="time">30 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Insecure design means the application is missing or has ineffective <strong>security controls at the design level</strong>. It is different from insecure implementation, where a good design is coded badly. With a design flaw, even a flawless implementation is still vulnerable, because the secure behaviour was never specified. The usual cures are threat modelling, secure design patterns and writing abuse cases next to the normal use cases. It is number six in the 2025 list.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> Imagine a building with perfectly welded fire doors, installed by excellent workers, in a design that has no fire exits. The workmanship is flawless. The plan is the problem. You cannot inspect your way out of it, and no amount of polishing the doors helps.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Business logic flaws in checkout: repeatable one-time coupon, skippable payment step and negative quantities</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">High</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-840 Business Logic Errors, CWE-362 Race Condition, CWE-841 Improper Enforcement of Behavioral Workflow</dd></div>
+          <div><dt>Affected</dt><dd>POST /cart/coupon, POST /order/confirm, POST /cart</dd></div>
+          <div><dt>Impact</dt><dd>Attackers get unlimited discounts, receive goods without paying and can generate refunds for items they never bought. Direct financial loss with no exploit code involved.</dd></div>
+          <div><dt>Fix</dt><dd>Make redemption an atomic operation with a database constraint, enforce the order workflow as server-side state, validate every business rule on the server, and threat-model checkout before building it.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2015, a researcher showed that sending many requests at the same instant could inflate a Starbucks gift card balance through a race condition. The company fixed it after disclosure.</li>
+          <li>Public bug bounty programmes regularly pay for coupon, gift-card and referral-credit logic flaws. Scanners rarely find them, because every individual request looks legitimate.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Race condition</td><td>Check and update are separate steps</td><td>One-time coupon redeemed many times at once</td></tr>
+              <tr><td>Skipped workflow step</td><td>Server trusts the client to follow the flow</td><td>Calling <code>/confirm</code> without paying</td></tr>
+              <tr><td>Missing business rules</td><td>No limit on what a sensible value is</td><td>Quantity of -3 or 10,000,000</td></tr>
+              <tr><td>No abuse limits</td><td>Unlimited attempts or volume</td><td>Unlimited OTP guesses, unlimited password resets</td></tr>
+              <tr><td>Trusting the client</td><td>Rules enforced only in the browser</td><td>Price or discount sent in the request</td></tr>
+              <tr><td>Weak recovery design</td><td>Fallback paths are easier than the main path</td><td>Account recovery by guessable security questions</td></tr>
+              <tr><td>No anti-automation</td><td>Bots can use a feature at scale</td><td>Scalpers buying every ticket in seconds</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>This is a simulated shop selling a $100 pair of headphones. Three features, three design flaws. The coupon race uses real overlapping timers in your browser, so the timing is genuine. No code here is "buggy" in the usual sense. Look for what the design never thought to forbid.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>The checkout</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Fixed design</span>
+              </label>
+            </div>
+
+            <div class="act">
+              <h4>1. Coupon SAVE50</h4>
+              <p>One use per customer, $50 off. Each press starts with a fresh, unused coupon.</p>
+              <label for="raceN">Requests sent at the same moment: <strong id="raceNVal">1</strong></label>
+              <input id="raceN" type="range" min="1" max="10" value="1" step="1">
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="raceBtn">Send</button></div>
+            </div>
+
+            <div class="act">
+              <h4>2. Checkout steps</h4>
+              <p>The page leads you from cart to payment to confirmation.</p>
+              <div class="btn-row">
+                <button class="btn btn-ghost" type="button" id="flowFollow">Follow the steps</button>
+                <button class="btn btn-primary" type="button" id="flowSkip">Skip to confirm</button>
+              </div>
+            </div>
+
+            <div class="act">
+              <h4>3. Quantity</h4>
+              <p>The cart page has a quantity box.</p>
+              <label for="qtyIn">Quantity</label>
+              <div class="btn-row">
+                <input id="qtyIn" type="number" value="1" step="1">
+                <button class="btn btn-primary" type="button" id="qtyBtn">Add to cart</button>
+              </div>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="normal">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Use the coupon as intended</strong>
+                  <p>Send one request. This is the case the developer tested.</p>
+                </div>
+              </li>
+              <li data-ch="race">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Use the coupon more than once</strong>
+                  <p>It says one use per customer. Make it work several times.</p>
+                  <details><summary>Hint</summary><p>Move the slider up and send. If every request checks "is it used?" before any of them records "used", what happens?</p></details>
+                </div>
+              </li>
+              <li data-ch="skip">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Get an order without paying</strong>
+                  <p>The page forces payment before confirmation. Does the server?</p>
+                  <details><summary>Show solution</summary><p>Press <strong>Skip to confirm</strong> without going through payment.</p></details>
+                </div>
+              </li>
+              <li data-ch="negative">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Make the shop owe you money</strong>
+                  <p>What quantity would a developer never imagine, and so never forbid?</p>
+                  <details><summary>Hint</summary><p>Quantities are normally positive. Nobody said they must be.</p></details>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="logLabel">The server's responses</p>
+            <pre class="query" id="logOut" aria-labelledby="logLabel" tabindex="0"></pre>
+            <p class="result" id="designResult" role="status" aria-live="polite"></p>
+            <p class="mini-label">The shop's books</p>
+            <ul class="score" id="books"></ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> There was no injection, no stolen password and no malformed request. Every request was one the shop <em>accepts</em>. The flaws were questions nobody asked during design: "what if two requests arrive together?", "what if someone skips a step?", "what if the number is negative?" That is why a scanner will not find them and why design reviews do.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Fixing a design flaw means changing the design: make the critical step <strong>atomic</strong>, keep the workflow as <strong>server-side state</strong>, and write business rules down and enforce them on the server. Flip "Fixed design" in the lab and repeat the three attacks.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">PHP</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable: check, then act</figcaption>
+<pre><code>const c = await db.query(
+  "SELECT used FROM coupons WHERE code = $1", [code]);
+if (c.rows[0].used) return res.sendStatus(409);
+
+await chargeCustomer(order);        // slow step
+
+await db.query(
+  "UPDATE coupons SET used = true WHERE code = $1", [code]);</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure: one atomic statement</figcaption>
+<pre><code>// Only one request can flip used from false to true
+const r = await db.query(
+  "UPDATE coupons SET used = true " +
+  "WHERE code = $1 AND used = false RETURNING id", [code]);
+if (r.rowCount === 0) return res.sendStatus(409);
+
+await chargeCustomer(order);
+// plus: UNIQUE (user_id, coupon_id) on redemptions</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable: check, then act</figcaption>
+<pre><code>cur.execute("SELECT used FROM coupons WHERE code=%s", (code,))
+if cur.fetchone()[0]:
+    abort(409)
+
+charge_customer(order)              # slow step
+
+cur.execute("UPDATE coupons SET used=true WHERE code=%s", (code,))</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure: one atomic statement</figcaption>
+<pre><code>cur.execute(
+    "UPDATE coupons SET used = true "
+    "WHERE code = %s AND used = false", (code,))
+if cur.rowcount == 0:
+    abort(409)
+
+charge_customer(order)
+# plus: UNIQUE (user_id, coupon_id) on redemptions</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable: check, then act</figcaption>
+<pre><code>$row = $pdo-&gt;query(
+  "SELECT used FROM coupons WHERE code = '$code'")-&gt;fetch();
+if ($row['used']) { http_response_code(409); exit; }
+
+chargeCustomer($order);             // slow step
+
+$pdo-&gt;exec("UPDATE coupons SET used = 1 WHERE code = '$code'");</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure: one atomic statement</figcaption>
+<pre><code>$stmt = $pdo-&gt;prepare(
+  "UPDATE coupons SET used = 1 WHERE code = ? AND used = 0");
+$stmt-&gt;execute([$code]);
+if ($stmt-&gt;rowCount() === 0) { http_response_code(409); exit; }
+
+chargeCustomer($order);
+// plus: UNIQUE (user_id, coupon_id) on redemptions</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>"We will find it in the penetration test."</strong> A test at the end can find some of these, but redesigning a finished feature is costly, and logic flaws are easy to miss.</li>
+          <li><strong>Rate limiting alone.</strong> It slows attackers, but a race needs only a handful of simultaneous requests.</li>
+          <li><strong>Client-side validation.</strong> A browser rule is a convenience for honest users, never a control.</li>
+          <li><strong>Hoping testers follow the happy path.</strong> Test what happens when steps are skipped, repeated, reordered or sent in parallel.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Threat model early.</strong> Ask four questions for every feature: What are we building? What can go wrong? What will we do about it? Did we do a good job?</li>
+          <li><strong>Write abuse cases</strong> next to user stories: "As an attacker, I send the same coupon request ten times at once."</li>
+          <li><strong>Model workflows as a state machine</strong> on the server, so only valid transitions are possible.</li>
+          <li><strong>Use database guarantees:</strong> unique constraints, atomic updates, transactions and, where needed, idempotency keys.</li>
+          <li><strong>Put limits on everything:</strong> quantities, amounts, attempts and velocity per account, device and network.</li>
+          <li><strong>Use proven patterns.</strong> Reuse secure design patterns and reference architectures instead of inventing checkout, login or payment flows.</li>
+          <li><strong>Test the abuse cases</strong> automatically, including concurrent requests, and make security requirements part of the definition of done.</li>
+        </ul>
+
+        <h3>Think like a designer: threat model it</h3>
+        <p>Threat modelling starts with a simple checklist called <strong>STRIDE</strong>: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege. Match each scenario in this shop to a category.</p>
+        <p class="stride-key"><strong>S</strong> pretending to be someone else. <strong>T</strong> changing data or code. <strong>R</strong> denying an action with no proof. <strong>I</strong> exposing data to the wrong people. <strong>D</strong> making the service unavailable. <strong>E</strong> gaining rights you should not have.</p>
+
+        <div class="stride" id="stride">
+          <div class="stride-item" data-answer="S" data-answer-name="Spoofing">
+            <p>An attacker guesses another customer's session ID and uses it to place orders as them.</p>
+            <div class="stride-opts"><button type="button" data-g="S">Spoofing</button><button type="button" data-g="T">Tampering</button><button type="button" data-g="R">Repudiation</button><button type="button" data-g="I">Info disclosure</button><button type="button" data-g="D">Denial of service</button><button type="button" data-g="E">Elevation</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Spoofing: the attacker pretends to be a legitimate user. Strong random session IDs and secure cookies reduce it (see A04 and A07).</p>
+          </div>
+          <div class="stride-item" data-answer="T" data-answer-name="Tampering">
+            <p>A customer edits the price field in the request before it reaches the server, and the server accepts it.</p>
+            <div class="stride-opts"><button type="button" data-g="S">Spoofing</button><button type="button" data-g="T">Tampering</button><button type="button" data-g="R">Repudiation</button><button type="button" data-g="I">Info disclosure</button><button type="button" data-g="D">Denial of service</button><button type="button" data-g="E">Elevation</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Tampering: data is modified in a way the system did not intend. The server must look prices up itself, never trust them from the client.</p>
+          </div>
+          <div class="stride-item" data-answer="R" data-answer-name="Repudiation">
+            <p>A customer claims "I never placed that order", and the shop has no logs that could show otherwise.</p>
+            <div class="stride-opts"><button type="button" data-g="S">Spoofing</button><button type="button" data-g="T">Tampering</button><button type="button" data-g="R">Repudiation</button><button type="button" data-g="I">Info disclosure</button><button type="button" data-g="D">Denial of service</button><button type="button" data-g="E">Elevation</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Repudiation: someone can deny an action and nobody can prove it happened. Tamper-evident audit logs fix it (see A09).</p>
+          </div>
+          <div class="stride-item" data-answer="I" data-answer-name="Information disclosure">
+            <p>An error page shows other customers' delivery addresses.</p>
+            <div class="stride-opts"><button type="button" data-g="S">Spoofing</button><button type="button" data-g="T">Tampering</button><button type="button" data-g="R">Repudiation</button><button type="button" data-g="I">Info disclosure</button><button type="button" data-g="D">Denial of service</button><button type="button" data-g="E">Elevation</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Information disclosure: data reaches people who should not see it. Generic errors and proper access control prevent it (see A01 and A02).</p>
+          </div>
+          <div class="stride-item" data-answer="D" data-answer-name="Denial of service">
+            <p>Thousands of automated requests to the coupon endpoint slow checkout to a crawl for real customers.</p>
+            <div class="stride-opts"><button type="button" data-g="S">Spoofing</button><button type="button" data-g="T">Tampering</button><button type="button" data-g="R">Repudiation</button><button type="button" data-g="I">Info disclosure</button><button type="button" data-g="D">Denial of service</button><button type="button" data-g="E">Elevation</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Denial of service: the system becomes unavailable or unusably slow. Rate limits, quotas and capacity planning are the design answers.</p>
+          </div>
+          <div class="stride-item" data-answer="E" data-answer-name="Elevation of privilege">
+            <p>A normal customer manages to call the admin-only refund function.</p>
+            <div class="stride-opts"><button type="button" data-g="S">Spoofing</button><button type="button" data-g="T">Tampering</button><button type="button" data-g="R">Repudiation</button><button type="button" data-g="I">Info disclosure</button><button type="button" data-g="D">Denial of service</button><button type="button" data-g="E">Elevation</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Elevation of privilege: someone gains rights beyond what they should have. Server-side authorization on every function prevents it (see A01).</p>
+          </div>
+        </div>
+        <p class="stride-score" id="strideScore" role="status" aria-live="polite"></p>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>if (!coupon.used) {
+  await applyDiscount(order);
+  await coupon.markUsed();
+}</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. There is a gap between the check and the update, and the awaits widen it. Parallel requests all pass the check. Make check-and-set one atomic operation.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>UPDATE coupons SET used = true
+WHERE code = ? AND used = false;
+-- then: if rowCount == 0, reject</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. The database applies the condition and the change as one step, so only one request can succeed.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>app.post("/order/confirm", (req, res) =&gt; {
+  order.status = "confirmed";
+  res.sendStatus(200);
+});</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. It never checks that the order is in the "paid" state. Any user can call this endpoint directly. Enforce valid state transitions on the server.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>if (!Number.isInteger(qty) || qty &lt; 1 || qty &gt; 5)
+  return res.sendStatus(422);</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. It enforces the business rule on the server: a whole number within a sensible range.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is the difference between insecure design and insecure implementation?</summary>
+            <p>Insecure implementation is a good design coded badly, such as a missing input check, and it can be fixed by correcting the code. Insecure design means the secure behaviour was never specified, so even perfect code is vulnerable. For example, a checkout that never defines "a coupon can only be used once" cannot be fixed by cleaning up the code. It needs a design change.</p>
+          </details>
+          <details>
+            <summary>What is threat modelling?</summary>
+            <p>A structured way to find security problems before building. You describe the system (often as a data-flow diagram with trust boundaries), ask what could go wrong at each point, decide on controls, and check you did a good job. Frameworks such as STRIDE give you a checklist of threat types.</p>
+          </details>
+          <details>
+            <summary>What is a business logic vulnerability? Give an example.</summary>
+            <p>A flaw in the rules of the application rather than in how the code handles data. Example: allowing a negative quantity so the total becomes a refund, or letting users skip the payment step. The requests look legitimate, which is why automated scanners rarely find these.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>Explain STRIDE with a one-line example of each threat.</summary>
+            <p>Spoofing: using another user's stolen session. Tampering: editing a price in a request. Repudiation: denying an action when no audit log exists. Information disclosure: an error page leaking another customer's data. Denial of service: flooding an endpoint until real users cannot check out. Elevation of privilege: a normal user calling an admin function. Each maps to a security property: authentication, integrity, non-repudiation, confidentiality, availability and authorization.</p>
+          </details>
+          <details>
+            <summary>What is a race condition (TOCTOU) in a web application, and how do you prevent it?</summary>
+            <p>Time-of-check to time-of-use: the app checks a condition, then acts on it later, and concurrent requests can change the state in between. Classic example: two requests both see a coupon as unused and both redeem it. Prevent it by making check-and-update a single atomic operation, such as a conditional <code>UPDATE ... WHERE used = false</code>, a transaction with row locking, a unique constraint, or an idempotency key.</p>
+          </details>
+          <details>
+            <summary>How would you test for a workflow bypass?</summary>
+            <p>Map the intended steps, then call later endpoints directly with a session that has not completed the earlier ones. Try repeating steps, reordering them, replaying old requests, and changing identifiers or state fields in the request. The expected result is a refusal driven by server-side state, not just a hidden button in the interface.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>How do you add threat modelling to agile delivery without slowing teams down?</summary>
+            <p>Keep it lightweight and continuous. Do a short threat-modelling session per feature or epic, using a simple data-flow sketch with trust boundaries, and convert the output into abuse cases and backlog tickets with acceptance criteria. Trigger a deeper review only when something changes significantly, such as new data types, new integrations or new trust boundaries. Train developers to run the sessions, use security champions for support, and reuse templates and patterns so each session is faster than the last.</p>
+          </details>
+          <details>
+            <summary>Attackers can now fire requests that arrive almost simultaneously. How do you design against race conditions beyond adding a lock?</summary>
+            <p>Techniques such as the single-packet attack make network timing jitter irrelevant, so assume overlap will happen. Rely on database guarantees rather than application checks: atomic conditional updates, unique constraints, and transactions with a suitable isolation level. Use idempotency keys for retried operations, optimistic concurrency (version columns) for updates, and per-entity serialisation through a queue for high-value flows. Model workflows as explicit state machines, and add concurrency tests for every limit-once or balance-changing operation.</p>
+          </details>
+          <details>
+            <summary>How would you design controls against gift-card and referral fraud at scale?</summary>
+            <p>Combine design-level and operational controls. Keep an append-only ledger so balances are derived from immutable entries and can be reconciled, and make every credit or redemption atomic and idempotent. Apply velocity limits per account, device, payment instrument and network, and set per-item caps. Add risk scoring using device and behaviour signals, step-up verification for risky actions, delayed availability for new credits, and monitoring and alerting on anomalies, with a documented process for investigation and reversal.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Design flaws need design fixes. Make critical steps atomic, enforce workflow server-side, threat model early (STRIDE)."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a05-injection.html"><small>Previous</small>A05 Injection</a>
+        <a href="a07-authentication-failures.html"><small>Next</small>A07 Authentication Failures</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a06-insecure-design.js" defer></script>
+</body>
+</html>

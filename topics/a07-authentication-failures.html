@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB2RP696"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A07 Authentication Failures: Login Attack Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A07 Authentication Failures. Try brute force, credential stuffing and a forged JWT against a simulated login, then see how rate limiting, MFA and pinned algorithms stop them, with interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a07-authentication-failures.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A07 Authentication Failures: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on login attack lab with authentication defences and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a07-authentication-failures.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A07 Authentication Failures" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A07 Authentication Failures: login attack lab, fixes and interview questions",
+        "description": "Explains authentication failures, includes a simulated login lab covering brute force, credential stuffing and JWT forgery, hardened code in three stacks and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a07-authentication-failures.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Intermediate",
+        "timeRequired": "PT30M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a07-authentication-failures">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A07</span>
+      </nav>
+      <h1>A07 Authentication Failures</h1>
+      <p class="lead">Attackers do not always break in. Often they log in, with a password that leaked from another site, a guess nobody stopped, or a session token the server was too trusting to check.</p>
+      <div class="head-meta">
+        <span class="level" data-l="2"><i></i><i></i><i></i><b>Intermediate</b></span>
+        <span class="time">30 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Authentication failures are weaknesses in how an application <strong>confirms who a user is and keeps track of them afterwards</strong>: login, passwords, multi-factor authentication, account recovery, sessions and tokens. They let attackers pretend to be legitimate users, at scale or one account at a time. OWASP's 2025 list calls this category "Authentication Failures" (it was "Identification and Authentication Failures" in 2021) and ranks it number seven.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> A nightclub bouncer lets you try the guest-list password as many times as you like, never asks for a second ID, tells you "that name is not on the list" so you know which names to try, and hands out wristbands that never expire and are accepted even if you draw one yourself. Every one of those is a failure of the door, not of the club.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>No protection against automated login attacks, and unsigned session tokens are accepted</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">High to Critical</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-307 Improper Restriction of Excessive Authentication Attempts, CWE-287 Improper Authentication, CWE-347 Improper Verification of Cryptographic Signature</dd></div>
+          <div><dt>Affected</dt><dd>POST /login and the Authorization header on /admin</dd></div>
+          <div><dt>Impact</dt><dd>Attackers can guess weak passwords without limit, take over accounts whose owners reused leaked passwords, and forge an administrator session token without knowing any secret.</dd></div>
+          <div><dt>Fix</dt><dd>Add throttling and multi-factor authentication, check passwords against breach lists, return generic errors, and verify tokens with a server-fixed algorithm and a strong secret.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2023, 23andMe reported that attackers got into about 14,000 accounts using passwords reused from other sites, and then used a sharing feature to view data connected to millions more users.</li>
+          <li>In 2022, an attacker reached Uber's internal systems after repeatedly sending a contractor multi-factor approval prompts until the contractor accepted one. This is known as MFA fatigue.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Credential stuffing</td><td>Leaked passwords replayed at scale</td><td>Millions of email and password pairs tried on your login</td></tr>
+              <tr><td>Brute force and spraying</td><td>Unlimited guesses against one or many accounts</td><td>Trying "Summer2024!" against every user</td></tr>
+              <tr><td>Weak or breached passwords</td><td>Easy to guess or already public</td><td>"password1" is allowed</td></tr>
+              <tr><td>No or weak MFA</td><td>A stolen password is enough</td><td>SMS-only codes, or push approvals that can be spammed</td></tr>
+              <tr><td>Weak recovery</td><td>Fallback is easier than login</td><td>Security questions such as "mother's maiden name"</td></tr>
+              <tr><td>Session mismanagement</td><td>Session survives when it should not</td><td>Same session ID before and after login, no expiry on logout</td></tr>
+              <tr><td>Token flaws</td><td>Signature or algorithm not verified properly</td><td>JWT accepted with <code>alg: none</code></td></tr>
+              <tr><td>User enumeration</td><td>Errors reveal which accounts exist</td><td>"No such user" versus "wrong password"</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>This is a simulated login service. Three attacks, three cards: guess a weak password, replay passwords leaked from another site, and forge an administrator token. Everything runs in your browser, and every account and secret is made up. Switch to the hardened login at the end and repeat them.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Attack console</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Hardened login</span>
+              </label>
+            </div>
+
+            <div class="act">
+              <h4>1. Brute force</h4>
+              <p>Guess the password for <code>priya@mail.example</code> from a list of 20 common passwords.</p>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="bfBtn">Run brute force</button></div>
+            </div>
+
+            <div class="act">
+              <h4>2. Credential stuffing</h4>
+              <p>Pairs leaked from a different website. Some of these people reused their password here.</p>
+              <ul class="pairs" id="pairs"></ul>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="stuffBtn">Replay all pairs</button></div>
+            </div>
+
+            <div class="act">
+              <h4>3. Forge a session token</h4>
+              <p>You are logged in as Sam, a normal user. Your token is below. Edit it and send it to <code>/admin</code>.</p>
+              <pre class="query" id="jwtOut" aria-label="Your session token" tabindex="0"></pre>
+              <div class="field-row">
+                <div>
+                  <label for="jwtAlg">Algorithm (header)</label>
+                  <select id="jwtAlg"><option value="HS256">HS256</option><option value="none">none</option></select>
+                </div>
+                <div>
+                  <label for="jwtRole">Role (payload)</label>
+                  <input id="jwtRole" type="text" value="user" spellcheck="false" autocapitalize="off">
+                </div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="jwtBtn">Send to /admin</button></div>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="brute">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Crack a weak password</strong>
+                  <p>Run the brute force against the original login.</p>
+                </div>
+              </li>
+              <li data-ch="stuff">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Take over accounts you never guessed</strong>
+                  <p>Replay the leaked pairs. Also read how the server responds to emails that do not exist.</p>
+                </div>
+              </li>
+              <li data-ch="jwt">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Become an administrator</strong>
+                  <p>Change the token so the server believes you are an admin. You cannot compute a valid signature.</p>
+                  <details><summary>Hint</summary><p>The header says which algorithm to use to check the signature. What if the token says no check is needed?</p></details>
+                  <details><summary>Show solution</summary><p>Set Algorithm to <code>none</code> and Role to <code>admin</code>, then send.</p></details>
+                </div>
+              </li>
+              <li data-ch="shield">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Stop all three attacks</strong>
+                  <p>Turn on the hardened login and run each attack again. Each one should fail.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="logLabel">The server's responses</p>
+            <pre class="query" id="logOut" aria-labelledby="logLabel" tabindex="0"></pre>
+            <p class="result" id="authResult" role="status" aria-live="polite"></p>
+            <p class="mini-label">What the attacker achieved</p>
+            <ul class="score" id="tally"></ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> None of these attacks used a software bug. Brute force and stuffing work because nothing limits or doubts the login. The forged token works because the server let the attacker choose how his own token is checked. The defences are mostly <em>design decisions</em> about trust: do not trust unlimited attempts, do not trust a password alone, and never let the data being verified decide how it is verified.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Layer the defences, because each one stops a different attack: <strong>throttle</strong> guessing, require a <strong>second factor</strong> so a stolen password is not enough, give <strong>identical errors</strong> so accounts cannot be enumerated, and manage <strong>sessions and tokens</strong> strictly. Flip "Hardened login" in the lab to see them work together.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js login</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python tokens</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">PHP sessions</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>app.post("/login", async (req, res) =&gt; {
+  const user = await findUser(req.body.email);
+  if (!user)
+    return res.status(404).json({ error: "No such user" });
+  if (!(await verify(user.hash, req.body.password)))
+    return res.status(401).json({ error: "Wrong password" });
+  res.json({ token: jwt.sign({ sub: user.id }, "secret") });
+});</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>app.post("/login", loginLimiter, async (req, res) =&gt; {
+  const user = await findUser(req.body.email);
+  const ok = user &amp;&amp; await verify(user.hash, req.body.password);
+  if (!ok)  // one message, whether the email exists or not
+    return res.status(401)
+      .json({ error: "Invalid email or password" });
+  if (user.mfaEnabled) return res.json({ mfaRequired: true });
+  res.json({ token: jwt.sign({ sub: user.id },
+    process.env.JWT_SECRET,
+    { algorithm: "HS256", expiresIn: "15m" }) });
+});</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code># trusts whatever the token claims
+claims = jwt.decode(
+    token, options={"verify_signature": False})
+
+# default session cookie, no hardening
+app.run()</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code># the server decides the algorithm, not the token
+claims = jwt.decode(token, SECRET, algorithms=["HS256"])
+
+app.config.update(
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
+
+@limiter.limit("5 per minute")   # Flask-Limiter
+@app.post("/login")
+def login(): ...</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>session_start();
+if (check_password($email, $pass)) {
+    // same session ID as before login:
+    // vulnerable to session fixation
+    $_SESSION["user"] = $email;
+}</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>session_start([
+  'cookie_httponly' =&gt; true,
+  'cookie_secure'   =&gt; true,
+  'cookie_samesite' =&gt; 'Lax',
+]);
+if (check_password($email, $pass)) {
+    session_regenerate_id(true);  // fresh ID after login
+    $_SESSION["user"] = $email;
+}
+// logout: $_SESSION = []; session_destroy();</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Complexity rules alone.</strong> "One capital, one symbol" produces <code>Password1!</code>. Favour length and check against breached-password lists.</li>
+          <li><strong>Forced password changes every 90 days.</strong> Users make small predictable edits. Change passwords when there is evidence of compromise.</li>
+          <li><strong>Security questions.</strong> The answers are often public or guessable. Use email links, authenticator codes or passkeys for recovery.</li>
+          <li><strong>CAPTCHA alone.</strong> It raises the cost for some bots but does not stop a determined attacker or a stolen password.</li>
+          <li><strong>Hard account lockout alone.</strong> Attackers can lock real users out on purpose. Combine progressive delays with other signals.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Multi-factor authentication.</strong> Prefer phishing-resistant methods such as passkeys (WebAuthn), then authenticator apps. Add number matching and limits on prompts to defeat MFA fatigue.</li>
+          <li><strong>Check new passwords against known-breached lists</strong> and allow long passphrases and password managers.</li>
+          <li><strong>Throttle intelligently:</strong> per account and per address, with increasing delays and bot detection.</li>
+          <li><strong>Identical responses and similar timing</strong> for known and unknown accounts, on login and on password reset.</li>
+          <li><strong>Strict session handling:</strong> new session ID at login, HttpOnly, Secure and SameSite cookies, idle and absolute timeouts, and invalidation on logout and password change.</li>
+          <li><strong>Strong token verification:</strong> pin the algorithm in server code, use a long random secret from a secrets manager, short lifetimes and refresh-token rotation.</li>
+          <li><strong>Tell users and watch for abuse.</strong> Send new-login notifications and monitor for credential stuffing patterns (see A09).</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>if (!user) return res.status(404).send("No such user");</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. A different response for unknown emails lets attackers enumerate which accounts exist, which makes stuffing and phishing far more efficient. Return the same message for both cases.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>jwt.verify(token, process.env.JWT_SECRET,
+           { algorithms: ["HS256"] });</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. The accepted algorithm is fixed in server code, the secret comes from the environment, and the library checks the signature.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>res.cookie("sid", sessionId);</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. With no flags, scripts can read the cookie (no HttpOnly), it can travel over plain HTTP (no Secure) and it has no cross-site protection (no SameSite).</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>if (password.length &lt; 12 || await isBreached(password))
+  return res.status(422).send("Choose a different password");</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe, and a good policy. It prefers length and rejects passwords that are already known from breaches, instead of relying on arbitrary complexity rules.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What is credential stuffing, and how is it different from brute force?</summary>
+            <p>Brute force guesses passwords, usually from a list of common ones or by generating combinations. Credential stuffing replays real email and password pairs that leaked from other websites, relying on users who reuse passwords. Stuffing makes few guesses per account, so it is hard to spot as "many failed attempts", and it succeeds even when your own password storage is perfect.</p>
+          </details>
+          <details>
+            <summary>What is multi-factor authentication, and what are the factor types?</summary>
+            <p>MFA requires two or more independent kinds of proof: something you know (a password), something you have (a phone, security key or authenticator app) and something you are (a fingerprint or face). A stolen password alone is then not enough. Two passwords are not MFA, because they are the same factor.</p>
+          </details>
+          <details>
+            <summary>Why should a login form show the same error for "unknown user" and "wrong password"?</summary>
+            <p>Different messages let an attacker enumerate which emails have accounts. That narrows credential stuffing and targeted phishing to real users. Use one generic message such as "Invalid email or password", and keep response timing similar, for example by doing a dummy password hash when the user does not exist.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>What is session fixation and how do you prevent it?</summary>
+            <p>The attacker gets a victim to use a session ID the attacker already knows, for example through a link or a cookie set earlier. If the app keeps the same ID after login, the attacker's copy of the ID becomes an authenticated session. Prevent it by issuing a new session ID at login (and on privilege change), never accepting session IDs from URLs, and invalidating the session on logout.</p>
+          </details>
+          <details>
+            <summary>Compare TOTP codes, SMS codes and passkeys as second factors.</summary>
+            <p>SMS is the weakest: codes can be intercepted or redirected through SIM swapping, and phishing sites can relay them. TOTP authenticator codes are stronger but can still be phished in real time. Passkeys (WebAuthn/FIDO2) use public-key cryptography bound to the real website's origin, so a look-alike phishing site cannot obtain a usable response. Any MFA is better than none, but passkeys are the phishing-resistant choice.</p>
+          </details>
+          <details>
+            <summary>How would you design lockout or throttling without letting attackers lock real users out?</summary>
+            <p>Avoid a simple hard lock after N failures. Use progressive delays per account, throttle per IP and per device, apply stricter checks only to suspicious attempts (new device, unusual location, known-bad networks), offer step-up verification or a challenge instead of a full lock, and notify the owner. Make sure legitimate sign-in from a recognised device is still possible during an attack on the account.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>What are the common JWT implementation pitfalls?</summary>
+            <p>Accepting <code>alg: none</code> or letting the token header choose the algorithm. Algorithm confusion, where an RS256 token is verified as HS256 using the public key as the HMAC secret. Weak or hard-coded signing secrets that can be brute-forced. Missing or very long expiry, no audience or issuer checks, and no revocation strategy. Storing tokens where scripts can steal them (for example localStorage) rather than in HttpOnly cookies. Defences: fix algorithms in server code, use strong secrets or asymmetric keys from a key store, validate all standard claims, keep tokens short-lived and rotate refresh tokens.</p>
+          </details>
+          <details>
+            <summary>Explain MFA fatigue and adversary-in-the-middle phishing, and how to defend against both.</summary>
+            <p>MFA fatigue bombards a user with push approvals until one is accepted. Adversary-in-the-middle phishing uses a proxy site that relays the real login page, capturing the password, the one-time code and the resulting session cookie. Defences: phishing-resistant MFA (WebAuthn/FIDO2 passkeys, which are bound to the genuine origin), number matching on push approvals, limits and alerts on repeated prompts, conditional access based on device and location, short session lifetimes and token binding where available, and user training to report unexpected prompts.</p>
+          </details>
+          <details>
+            <summary>How would you detect and respond to a credential stuffing attack in progress?</summary>
+            <p>Signals: a spike in failed logins spread across many accounts, many source IPs each making few attempts, a drop in the login success rate, unusual user agents or automation fingerprints, logins from new devices or networks, and traffic from known proxy networks. Response: step up to challenges or MFA for suspicious attempts, throttle or block offending networks and fingerprints, force resets and notify users whose accounts show successful suspicious logins, check passwords against breach lists, and review the incident to tune detection.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Throttle guesses, require MFA, same error for every failure, new session ID at login, pin the JWT algorithm."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a06-insecure-design.html"><small>Previous</small>A06 Insecure Design</a>
+        <a href="a08-software-data-integrity-failures.html"><small>Next</small>A08 Software or Data Integrity Failures</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a07-authentication-failures.js" defer></script>
+</body>
+</html>

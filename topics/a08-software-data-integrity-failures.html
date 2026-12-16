@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MB2RP696"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A08 Software or Data Integrity Failures: Tampering Lab, Fixes and Interview Questions | Abbytes Academy</title>
+  <meta name="description" content="Learn OWASP Top 10:2025 A08 Software or Data Integrity Failures. Tamper with a cookie, abuse unsafe deserialization and ship a tampered update in a simulated app, then fix it with HMAC signing and hash verification, with interview questions.">
+  <link rel="canonical" href="https://academy.abbytes.in/topics/a08-software-data-integrity-failures.html">
+  <meta name="theme-color" content="#F5F6F8">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Abbytes Academy">
+  <meta property="og:title" content="A08 Software or Data Integrity Failures: break it, fix it, interview-proof it">
+  <meta property="og:description" content="A hands-on tampering lab with real HMAC and hash verification and interview questions at three levels.">
+  <meta property="og:url" content="https://academy.abbytes.in/topics/a08-software-data-integrity-failures.html">
+  <meta property="og:image" content="https://academy.abbytes.in/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/lesson.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Abbytes Academy", "item": "https://academy.abbytes.in/" },
+          { "@type": "ListItem", "position": 2, "name": "OWASP Top 10:2025", "item": "https://academy.abbytes.in/#topics" },
+          { "@type": "ListItem", "position": 3, "name": "A08 Software or Data Integrity Failures" }
+        ]
+      },
+      {
+        "@type": "LearningResource",
+        "name": "A08 Software or Data Integrity Failures: tampering lab, fixes and interview questions",
+        "description": "Explains software and data integrity failures, includes a simulated tampering lab with real HMAC and SHA-256 verification, secure code and CI examples and interview questions at easy, medium and hard levels.",
+        "url": "https://academy.abbytes.in/topics/a08-software-data-integrity-failures.html",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Advanced",
+        "timeRequired": "PT30M",
+        "learningResourceType": "Interactive lesson",
+        "isPartOf": { "@type": "Course", "name": "OWASP Top 10:2025 for Students", "url": "https://academy.abbytes.in/" },
+        "provider": { "@type": "Organization", "name": "Abbytes", "url": "https://abbytes.in" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body data-slug="a08-software-data-integrity-failures">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="Abbytes Academy home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E1726"/><path d="M9 11l6 5-6 5" fill="none" stroke="#7C93FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>abbytes <em>academy</em></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="/#topics">All topics</a>
+        <a href="/#interview">Interview prep</a>
+        <div class="account" id="accountSlot"><button class="btn btn-ghost" id="signInBtn" type="button">Sign in</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap lesson-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Academy</a><span aria-hidden="true">/</span><a href="/#topics">OWASP Top 10:2025</a><span aria-hidden="true">/</span><span aria-current="page">A08</span>
+      </nav>
+      <h1>A08 Software or Data Integrity Failures</h1>
+      <p class="lead">Trusting something because it arrived looking right is not the same as knowing nobody changed it. This is the risk of accepting code, updates and data without proving they are genuine and untampered.</p>
+      <div class="head-meta">
+        <span class="level" data-l="3"><i></i><i></i><i></i><b>Advanced</b></span>
+        <span class="time">30 min</span>
+        <button type="button" class="btn btn-ghost complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Lesson steps">
+      <div class="wrap stepper-row">
+        <a href="#read" data-step="read"><span>1</span>Read</a>
+        <a href="#break" data-step="break"><span>2</span>Break</a>
+        <a href="#fix" data-step="fix"><span>3</span>Fix</a>
+        <a href="#prove" data-step="prove"><span>4</span>Prove</a>
+      </div>
+    </nav>
+
+    <div class="wrap lesson">
+
+      <!-- ===== 1. READ ===== -->
+      <section id="read" class="step">
+        <h2>Step 1: Read the finding</h2>
+
+        <p>Software or data integrity failures happen when code or data is trusted <strong>without verifying that it is genuine and unmodified</strong>. That covers updates installed without a signature check, pipelines that anyone can alter, cookies and tokens the user can edit, and objects rebuilt from untrusted input. It is related to A03 but different: A03 is about the risk in the components you depend on. A08 is about failing to <em>verify the integrity</em> of what you accept, whether it is software or data.</p>
+
+        <div class="analogy">
+          <strong>An analogy.</strong> A bank accepts a cheque and pays whatever amount is written on it, without checking the signature or whether the number was changed after it was signed. The cheque looked official, but nothing proved it was untouched. Integrity checks are the signature and the tamper-evident seal.
+        </div>
+
+        <h3>How a pentester would write it up</h3>
+        <dl class="finding">
+          <div><dt>Title</dt><dd>Unsigned session cookie, unsafe deserialization and unverified software updates</dd></div>
+          <div><dt>Severity</dt><dd><span class="sev sev-high">Critical</span></dd></div>
+          <div><dt>Weakness</dt><dd>CWE-345 Insufficient Verification of Data Authenticity, CWE-502 Deserialization of Untrusted Data, CWE-494 Download of Code Without Integrity Check</dd></div>
+          <div><dt>Affected</dt><dd>Session cookie, POST /import and the desktop auto-updater</dd></div>
+          <div><dt>Impact</dt><dd>A user can edit their own cookie to become an administrator, an attacker can make the server create objects of their choosing, and anyone who can replace the update file can run code on every customer's machine.</dd></div>
+          <div><dt>Fix</dt><dd>Sign cookies with an HMAC or keep state on the server, treat input as plain data with an allow-list, and verify updates against a signed manifest or hash before installing.</dd></div>
+        </dl>
+
+        <h3>It is not a theoretical bug</h3>
+        <ul class="plain">
+          <li>In 2017, attackers compromised the update mechanism of the Ukrainian accounting software M.E.Doc and used it to deliver the NotPetya malware, which then caused damage worldwide.</li>
+          <li>In 2017, attackers compromised the build environment of the CCleaner utility, so a legitimately signed version containing a backdoor was downloaded by millions of users.</li>
+          <li>In 2015, researchers showed that Java deserialization flaws allowed remote code execution in widely used servers such as WebLogic, JBoss and Jenkins, and the wave of fixes that followed took years.</li>
+        </ul>
+
+        <h3>Common forms</h3>
+        <div class="table-scroll">
+          <table class="flavours">
+            <thead><tr><th>Form</th><th>What goes wrong</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Unverified updates</td><td>Installed without signature or hash check</td><td>An updater trusts whatever the mirror serves</td></tr>
+              <tr><td>Insecure CI/CD</td><td>Anyone can change the build or deploy path</td><td>Unreviewed pipeline edits, over-powered tokens</td></tr>
+              <tr><td>Unsafe deserialization</td><td>Input decides which objects and code run</td><td>Java serialization, Python pickle, PHP unserialize</td></tr>
+              <tr><td>Tamperable client data</td><td>State kept where the user can edit it</td><td>Unsigned cookies, hidden fields</td></tr>
+              <tr><td>Third-party scripts without SRI</td><td>A changed CDN file runs on your page</td><td>A compromised library host</td></tr>
+              <tr><td>Untrusted plugins and packages</td><td>Code pulled in without source checks</td><td>Installing a script with <code>curl | bash</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 2. BREAK ===== -->
+      <section id="break" class="step">
+        <h2>Step 2: Break it</h2>
+        <p>Three cards, three places where an app trusts something it never verified. The HMAC and SHA-256 checks in the hardened mode use <strong>real cryptography in your browser</strong>. The attacker effects are text mock-ups: nothing is executed, deleted or installed, and every key and file is made up.</p>
+
+        <div class="lab2">
+          <div class="lab2-left">
+            <div class="lab-head">
+              <h3>Attack console</h3>
+              <label class="switch">
+                <input type="checkbox" id="secureToggle">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-label">Integrity checks</span>
+              </label>
+            </div>
+
+            <div class="act">
+              <h4>1. Edit your session cookie</h4>
+              <p>You are Sam, a free user. The server stores your role and plan in a cookie it gave you. Edit them and send it back.</p>
+              <pre class="query" id="ckOut" aria-label="Your session cookie" tabindex="0"></pre>
+              <div class="field-row">
+                <div>
+                  <label for="ckRole">role</label>
+                  <select id="ckRole"><option value="user">user</option><option value="admin">admin</option></select>
+                </div>
+                <div>
+                  <label for="ckPlan">plan</label>
+                  <select id="ckPlan"><option value="free">free</option><option value="premium">premium</option></select>
+                </div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="ckBtn">Send cookie</button></div>
+            </div>
+
+            <div class="act">
+              <h4>2. Send a crafted object</h4>
+              <p>An import feature rebuilds an object from the data you send. The data names which class to create.</p>
+              <pre class="query" id="dsOut" aria-label="The object you are sending" tabindex="0"></pre>
+              <div class="field-row">
+                <div>
+                  <label for="dsType">@type</label>
+                  <select id="dsType"><option>Profile</option><option>Cleanup</option><option>Command</option></select>
+                </div>
+                <div>
+                  <label for="dsVal">value</label>
+                  <input id="dsVal" type="text" value="sam" maxlength="40" spellcheck="false" autocapitalize="off">
+                </div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="dsBtn">Send object</button></div>
+            </div>
+
+            <div class="act">
+              <h4>3. Ship a tampered update</h4>
+              <p>The app checks a mirror for version 2.1 and installs it automatically.</p>
+              <label class="opt"><input type="checkbox" id="upTamper"><span>An attacker has replaced the update file on the mirror</span></label>
+              <div class="btn-row"><button class="btn btn-primary" type="button" id="upBtn">Check for updates</button></div>
+            </div>
+
+            <ol class="challenges" id="challenges">
+              <li data-ch="cookie">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Promote yourself by editing a cookie</strong>
+                  <p>Change something you should not be allowed to change, then send it.</p>
+                  <details><summary>Hint</summary><p>The cookie is just encoded text. Nothing proves the server wrote the role and plan in it.</p></details>
+                </div>
+              </li>
+              <li data-ch="deser">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Make the data choose the code</strong>
+                  <p>Name a class the import feature was never meant to create.</p>
+                  <details><summary>Show solution</summary><p>Choose <code>Command</code> or <code>Cleanup</code> as the type and send.</p></details>
+                </div>
+              </li>
+              <li data-ch="update">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Get a tampered update installed</strong>
+                  <p>Replace the file on the mirror and see if the updater notices.</p>
+                </div>
+              </li>
+              <li data-ch="shield">
+                <span class="ch-box" aria-hidden="true"></span>
+                <div>
+                  <strong>Block all three with integrity checks</strong>
+                  <p>Switch on integrity checks and repeat each attack. Each should be rejected.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lab2-right">
+            <p class="mini-label" id="logLabel">What the server does</p>
+            <pre class="query" id="logOut" aria-labelledby="logLabel" tabindex="0"></pre>
+            <p class="result" id="integResult" role="status" aria-live="polite"></p>
+            <p class="mini-label">What the attacker achieved</p>
+            <ul class="score" id="tally"></ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Notice something?</strong> In every case the data looked perfectly well-formed, so nothing malformed ever tripped an alarm. The difference between the two modes is not smarter parsing. It is <em>proof</em>: a signature only the server can create, a list of what is allowed, and a hash from a trusted source. Integrity is about evidence of origin, not about how legitimate something looks.
+        </div>
+      </section>
+
+      <!-- ===== 3. FIX ===== -->
+      <section id="fix" class="step">
+        <h2>Step 3: Fix it</h2>
+        <p>Three rules cover most of this category. <strong>Keep state on the server</strong> or sign anything you send to the client. <strong>Treat input as data</strong>, never as instructions about which code to run. <strong>Verify before you trust</strong> updates, artifacts and third-party files with signatures or hashes from a source an attacker cannot also change.</p>
+
+        <div class="tabs" role="tablist" aria-label="Language">
+          <button role="tab" class="tab is-active" id="lt-js" aria-controls="lp-js" aria-selected="true" data-lang="js">Node.js</button>
+          <button role="tab" class="tab" id="lt-py" aria-controls="lp-py" aria-selected="false" data-lang="py" tabindex="-1">Python</button>
+          <button role="tab" class="tab" id="lt-php" aria-controls="lp-php" aria-selected="false" data-lang="php" tabindex="-1">HTML and CI</button>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-js" aria-labelledby="lt-js">
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>// trusts a cookie the user can edit
+const session = JSON.parse(
+  Buffer.from(req.cookies.session, "base64").toString());
+
+if (session.role === "admin") {
+  return res.render("admin");
+}</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>// best: keep data on the server, cookie holds only an ID.
+// otherwise sign it and verify before use:
+const [data, sig] = req.cookies.session.split(".");
+const expected = crypto
+  .createHmac("sha256", process.env.COOKIE_SECRET)
+  .update(data).digest("hex");
+
+if (sig.length !== expected.length ||
+    !crypto.timingSafeEqual(Buffer.from(sig),
+                            Buffer.from(expected)))
+  return res.sendStatus(401);</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-py" aria-labelledby="lt-py" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code># the attacker controls these bytes, and pickle
+# can run code while loading them
+obj = pickle.loads(request.data)
+
+# same family of mistake with YAML:
+cfg = yaml.load(upload)</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code># data-only formats, then validate the shape
+data = json.loads(request.data)
+profile = ProfileSchema(**data)   # e.g. pydantic
+
+# if YAML is needed:
+cfg = yaml.safe_load(upload)</code></pre>
+          </figure>
+        </div>
+
+        <div class="compare" role="tabpanel" id="lp-php" aria-labelledby="lt-php" hidden>
+          <figure class="code bad">
+            <figcaption>Vulnerable</figcaption>
+<pre><code>&lt;script src="https://cdn.example.com/lib.js"&gt;&lt;/script&gt;
+
+# CI step
+curl https://get.example.sh | bash</code></pre>
+          </figure>
+          <figure class="code good">
+            <figcaption>Secure</figcaption>
+<pre><code>&lt;script src="https://cdn.example.com/lib.js"
+        integrity="sha384-&lt;hash&gt;"
+        crossorigin="anonymous"&gt;&lt;/script&gt;
+
+# CI step: download, verify, then run
+curl -fsSLO https://example.com/tool.tar.gz
+echo "&lt;sha256&gt;  tool.tar.gz" | sha256sum -c -</code></pre>
+          </figure>
+        </div>
+
+        <h3>Fixes that do not work</h3>
+        <ul class="plain">
+          <li><strong>Encoding or obfuscating the cookie.</strong> Base64 only makes data look scrambled. Anyone can decode, edit and re-encode it.</li>
+          <li><strong>Encrypting without authenticating.</strong> Encryption hides data but may still allow it to be altered undetected (see A04). Use authenticated encryption or an HMAC.</li>
+          <li><strong>"HTTPS protects our updates."</strong> It protects the connection, not the file on a compromised server or mirror.</li>
+          <li><strong>Publishing the hash next to the download.</strong> An attacker who replaces the file replaces the hash too. Get the hash or signature through a separate trusted channel, ideally a signature made with an offline key.</li>
+          <li><strong>Blocklisting "dangerous" classes</strong> during deserialization. Attackers find new ones. Use an allow-list or avoid native object deserialization entirely.</li>
+        </ul>
+
+        <h3>Defence in depth</h3>
+        <ul class="plain">
+          <li><strong>Server-side sessions</strong> with an opaque ID, so there is nothing to edit.</li>
+          <li><strong>Sign what must travel:</strong> HMAC with a secret key, or signed tokens with a pinned algorithm (see A07). Compare in constant time.</li>
+          <li><strong>Never deserialize untrusted data</strong> with formats that can build arbitrary objects. Use JSON with schema validation.</li>
+          <li><strong>Sign and verify software.</strong> Use code signing, verify hashes against a signed manifest, protect against downgrade to older vulnerable versions, and consider frameworks such as The Update Framework (TUF) and Sigstore.</li>
+          <li><strong>Harden CI/CD.</strong> Protected branches, mandatory reviews, signed commits, least-privilege and short-lived tokens, ephemeral runners, and separation between build and deploy.</li>
+          <li><strong>Subresource Integrity (SRI)</strong> for third-party scripts and styles.</li>
+          <li><strong>Alert on integrity failures</strong> such as signature mismatches, which usually mean an attack or a serious fault (see A09).</li>
+        </ul>
+
+        <h3>Spot the bug</h3>
+        <p>Decide for each snippet: vulnerable or safe?</p>
+        <div class="spot" id="spot">
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>obj = pickle.loads(base64.b64decode(request.cookies["data"]))</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. The cookie is attacker-controlled and pickle can execute code as it loads. Never unpickle untrusted data. Use JSON and validate.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>expected = hmac.new(KEY, payload, "sha256").hexdigest()
+if not hmac.compare_digest(sig, expected):
+    abort(401)</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. It recomputes the HMAC with a server-held key and compares in constant time, so edited payloads are rejected.</p>
+          </div>
+          <div class="spot-item" data-answer="vuln">
+            <pre><code>&lt;script src="https://cdn.example.com/app.js"&gt;&lt;/script&gt;</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Vulnerable. If that CDN file is ever changed, malicious code runs on your page. Add an <code>integrity</code> attribute (SRI) or host a vetted copy yourself.</p>
+          </div>
+          <div class="spot-item" data-answer="safe">
+            <pre><code>cfg = yaml.safe_load(upload)
+validate(cfg)</code></pre>
+            <div class="spot-actions"><button type="button" data-guess="vuln">Vulnerable</button><button type="button" data-guess="safe">Safe</button></div>
+            <p class="spot-fb" hidden></p>
+            <p class="spot-why" hidden>Safe. <code>safe_load</code> builds only plain data types, and validating the result checks it has the expected shape.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. PROVE ===== -->
+      <section id="prove" class="step">
+        <h2>Step 4: Prove it</h2>
+        <p>Say your answer out loud first, like in a real interview, then open the model answer.</p>
+
+        <h3 class="lvl"><span class="level" data-l="1"><i></i><i></i><i></i></span>Easy</h3>
+        <div class="qs">
+          <details>
+            <summary>What are software and data integrity failures?</summary>
+            <p>Failures to verify that code or data is genuine and unmodified before trusting it. Examples: installing an update without checking a signature, trusting a role stored in a user-editable cookie, or rebuilding objects from untrusted input. The common thread is trust without proof.</p>
+          </details>
+          <details>
+            <summary>Why can you not trust data stored in cookies or hidden form fields?</summary>
+            <p>The user controls their browser and can read and edit cookies and hidden fields freely, or craft requests by hand. Anything the client sends can be altered. Keep authoritative state on the server, or sign it so tampering is detected.</p>
+          </details>
+          <details>
+            <summary>What is Subresource Integrity (SRI)?</summary>
+            <p>An HTML attribute that holds a cryptographic hash of a script or stylesheet loaded from another host. The browser downloads the file, computes its hash and refuses to run it if it does not match, so a compromised CDN cannot silently change the code your page executes.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="2"><i></i><i></i><i></i></span>Medium</h3>
+        <div class="qs">
+          <details>
+            <summary>What is the difference between a hash, an HMAC and a digital signature?</summary>
+            <p>A plain hash is a fingerprint anyone can compute, so it detects accidental change but not deliberate tampering, because an attacker can recompute it. An HMAC mixes in a shared secret key, so only parties with the key can create or verify it. A digital signature uses a private key to sign and a public key to verify, so anyone can check it but only the key holder can create it, which suits software updates distributed to many users.</p>
+          </details>
+          <details>
+            <summary>What is insecure deserialization, and why can it lead to remote code execution?</summary>
+            <p>Deserialization rebuilds objects from bytes. If the format lets the data name arbitrary classes, the application creates attacker-chosen objects, and their constructors, destructors or magic methods can run code. Attackers chain existing classes in the application's libraries (gadget chains) to reach something dangerous. Avoid native object serialization for untrusted data and use plain data formats with validation.</p>
+          </details>
+          <details>
+            <summary>Why is HTTPS alone not enough to secure software updates?</summary>
+            <p>HTTPS protects the data in transit and authenticates the server you connected to. It does not prove the file on that server is the one the vendor released: the server, mirror or build system may itself be compromised. Updates need an end-to-end integrity check, such as a signature verified with a key the client already trusts.</p>
+          </details>
+        </div>
+
+        <h3 class="lvl"><span class="level" data-l="3"><i></i><i></i><i></i></span>Hard</h3>
+        <div class="qs">
+          <details>
+            <summary>How would you secure a CI/CD pipeline against tampering?</summary>
+            <p>Protect the path from commit to production. Require reviewed changes and protected branches, and treat pipeline definitions as code that needs review. Use ephemeral, isolated build runners, short-lived scoped credentials instead of long-lived secrets, and separate build from deploy permissions. Pin third-party actions and dependencies by hash (see A03), generate signed artifacts with provenance attestations (for example SLSA and Sigstore), and verify signatures at deployment. Log and monitor pipeline changes and alert on unexpected modifications.</p>
+          </details>
+          <details>
+            <summary>Design a secure auto-update mechanism.</summary>
+            <p>Sign each release with a key kept offline or in an HSM, and ship the matching public key inside the client. The client downloads signed metadata that lists the version and file hashes, verifies the signature and the hashes, and only then installs. Add protection against rollback to older vulnerable versions (monotonic version checks) and expiry on metadata so stale data is not replayed. Plan for key rotation and compromise, consider threshold signatures or a framework such as TUF, and use staged rollouts so a bad release can be halted.</p>
+          </details>
+          <details>
+            <summary>You discover that a signed release was built by a compromised pipeline. How do you respond?</summary>
+            <p>Contain and communicate first: pull the affected artifacts, revoke or rotate the signing keys and certificates, and publish an advisory with hashes and indicators so customers can check. Investigate how the pipeline was compromised, rotate every secret it could access, and rebuild from a known-clean environment, ideally with reproducible builds so others can verify the result. Then fix the root cause by hardening the pipeline and adding detection for similar tampering.</p>
+          </details>
+        </div>
+
+        <h3>Your notes</h3>
+        <p class="notes-help" id="notesHelp">Write what you learned in your own words. Notes save automatically on this device.</p>
+        <label class="sr-only" for="notes">Lesson notes</label>
+        <textarea id="notes" rows="6" maxlength="5000" placeholder="Example: Trust needs proof. Sign data sent to clients (HMAC), never deserialize untrusted objects, verify updates by signature or hash."></textarea>
+        <p class="notes-status" id="notesStatus" role="status" aria-live="polite"></p>
+
+        <div class="finish">
+          <button type="button" class="btn btn-primary complete-btn" data-complete aria-pressed="false">Mark lesson complete</button>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        <a href="a07-authentication-failures.html"><small>Previous</small>A07 Authentication Failures</a>
+        <a href="a09-logging-alerting-failures.html"><small>Next</small>A09 Security Logging &amp; Alerting Failures</a>
+      </nav>
+    </div>
+  </main>
+
+
+
+
+
+
+
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <strong>abbytes academy</strong>
+        <p>Practise only on systems you own or have written permission to test. The labs here are safe, simulated apps.</p>
+      </div>
+      <div class="foot-links"><a href="https://abbytes.in">abbytes.in</a><a href="/#topics">Topics</a><a href="/#interview">Interview prep</a></div>
+      <p class="legal">&copy; 2026 Abbytes. OWASP is a trademark of the OWASP Foundation. This site is independent and not affiliated with OWASP.</p>
+    </div>
+  </footer>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <form method="dialog" class="auth-close"><button aria-label="Close" class="x">&times;</button></form>
+    <h2 id="authTitle">Welcome</h2>
+    <p class="auth-sub" id="authSub">Sign in to load your saved progress.</p>
+    <div class="tabs tabs-small" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="tab is-active" id="atab-signin" aria-selected="true" data-auth-tab="signin">Sign in</button>
+      <button type="button" role="tab" class="tab" id="atab-signup" aria-selected="false" data-auth-tab="signup" tabindex="-1">Create account</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="authName">Name</label><input id="authName" type="text" autocomplete="name" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></div>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+      <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/progress.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/lesson.js" defer></script>
+  <script src="../js/labs/a08-software-data-integrity-failures.js" defer></script>
+</body>
+</html>
