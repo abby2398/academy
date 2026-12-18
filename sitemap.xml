@@ -11,5 +11,7 @@
   <url><loc>https://academy.abbytes.in/topics/a08-software-data-integrity-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://academy.abbytes.in/topics/a09-logging-alerting-failures.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://academy.abbytes.in/topics/a10-mishandling-exceptional-conditions.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://academy.abbytes.in/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://academy.abbytes.in/contact.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <!-- Add each new lesson page here as it is built -->
 </urlset>

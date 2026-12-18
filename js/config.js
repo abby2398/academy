@@ -4,5 +4,6 @@
 window.ABBYTES_CONFIG = {
   SUPABASE_URL: "https://zvmkdlyzyzzwpozqoymt.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_u1WLlE9elqneiqx0IEr-EQ_Zr_iDDBd",
-  SITE_URL: "https://academy.abbytes.in"
+  SITE_URL: "https://academy.abbytes.in",
+  CONTACT_EMAIL: "contact@abbytes.in"   // shown on the Privacy and Contact pages
 };

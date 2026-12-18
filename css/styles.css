@@ -257,3 +257,8 @@ button { cursor: pointer; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ---------- Sign-up consent ---------- */
+.consent { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; font-size: .88rem; line-height: 1.45; color: var(--slate); }
+.consent[hidden] { display: none; }
+.consent input { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: var(--signal); }

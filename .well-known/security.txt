@@ -1,0 +1,5 @@
+Contact: mailto:contact@abbytes.in
+Expires: 2027-12-16T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://academy.abbytes.in/.well-known/security.txt
+Policy: https://academy.abbytes.in/contact.html#security

@@ -29,6 +29,20 @@
   const sub = $("#authSub");
   const forgot = $("#forgotBtn");
   const tabsWrap = $(".tabs-small");
+  // The 18+ / Privacy Policy checkbox normally comes from the page HTML. If a page is missing it
+  // (for example an older cached or partly deployed copy), build it here so sign-up never breaks.
+  let consentRow = $("#consentRow"), consentBox = $("#authConsent");
+  if (!consentRow && msg && msg.parentNode) {
+    consentRow = document.createElement("label");
+    consentRow.className = "consent"; consentRow.id = "consentRow"; consentRow.hidden = true;
+    consentBox = document.createElement("input"); consentBox.type = "checkbox"; consentBox.id = "authConsent";
+    const text = document.createElement("span");
+    const link = document.createElement("a");
+    link.href = "/privacy.html"; link.target = "_blank"; link.rel = "noopener"; link.textContent = "Privacy Policy";
+    text.append("I am 18 or older and I have read the ", link, ".");
+    consentRow.append(consentBox, text);
+    msg.parentNode.insertBefore(consentRow, msg);
+  }
 
   /* ---------- tiny helpers ---------- */
   A.toast = function (text) {
@@ -59,6 +73,7 @@
     const isNewPass = next === "newpass";
 
     nameField.hidden = !isSignup;
+    consentRow.hidden = !isSignup;
     $("#authEmail").closest(".field").hidden = isNewPass;
     passEl.closest(".field").hidden = isReset;
     passEl.autocomplete = isSignup || isNewPass ? "new-password" : "current-password";
@@ -116,6 +131,7 @@
     if (mode !== "newpass" && !/^\S+@\S+\.\S+$/.test(email)) { showMsg("Enter a valid email address."); emailEl.focus(); return; }
     if ((mode === "signup" || mode === "newpass") && password.length < 8) { showMsg("Use at least 8 characters for your password."); passEl.focus(); return; }
     if (mode === "signin" && !password) { showMsg("Enter your password."); passEl.focus(); return; }
+    if (mode === "signup" && !consentBox.checked) { showMsg("Please confirm that you are 18 or older and have read the Privacy Policy."); consentBox.focus(); return; }
 
     setBusy(true);
     try {
@@ -128,7 +144,7 @@
         const display_name = $("#authName").value.trim().slice(0, 60);
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: { display_name }, emailRedirectTo: cfg.SITE_URL || location.origin }
+          options: { data: { display_name, over_18: true, privacy_policy_version: "2026-12-16", consented_at: new Date().toISOString() }, emailRedirectTo: cfg.SITE_URL || location.origin }
         });
         if (error) throw error;
         if (data.session) { dialog.close(); A.toast("Account created. Welcome!"); }
